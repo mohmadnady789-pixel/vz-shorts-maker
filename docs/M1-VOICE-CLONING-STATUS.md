@@ -29,3 +29,14 @@ Branch: `feature/m1-voice-cloning`
 - No Windows CI or GitHub Actions run has been executed from this environment.
 
 This change is a tested specification/metadata-validation foundation, not a completed voice-cloning feature. Do not publish a personalized-voice demo or claim local voice cloning is operational until all outstanding gates pass.
+
+
+## M1 core pipeline progress — 2026-12-31
+
+- The CLI now supports `--version`, `--dry-run`, `--plan-only --out PLAN.json`, `--verify-install`, and `--verify-encoder`.
+- `--plan-only` writes the validated ScenePlan JSON to the requested file; it no longer prints JSON while ignoring `--out`.
+- The procedural renderer now exports 1080×1920 H.264 at 30fps; the integration smoke test checks resolution, frame rate, 10–30 second duration, and the single AAC SFX-only stream.
+- Added a CLI smoke test for version/help, JSON dry-run, and actual plan-file output.
+- Local verification: fresh Release configure/build passed; CTest passed (2/2); six voice metadata tests passed; the FFmpeg audio/video policy smoke passed; `--verify-install` and `--verify-encoder --vcodec libx264` passed on the Linux test environment.
+
+These are incremental M1 foundations only. Qwen/llama.cpp inference, a real Arabic TTS engine, WAV SFX cache, loudness normalization, QPainter Arabic renderer, Windows/Android UI, and all My Voice runtime requirements remain outstanding. GitHub Actions currently cannot assign hosted runners to the two matrix jobs (empty runner name and zero executed steps); local tests do not substitute for the required green remote CI.

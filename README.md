@@ -53,10 +53,23 @@ Validate a plan file with the strict Core validator:
 ./build/vz-scene-validate plan.json
 ```
 
-Validate a plan without rendering:
+Save a validated plan without rendering:
 
 ```bash
-vz-shorts --title "عنوان" --desc "وصف" --style bold_quote --out preview.mp4 --plan-only
+vz-shorts --title "عنوان" --desc "وصف" --style bold_quote --out plan.json --plan-only
+```
+
+Check the local FFmpeg installation or a specific video encoder:
+
+```bash
+vz-shorts --verify-install
+vz-shorts --verify-encoder --vcodec libopenh264
+```
+
+Run planning without writing a video or plan file:
+
+```bash
+vz-shorts --dry-run --title "عنوان" --desc "وصف" --style bold_quote
 ```
 
 See `docs/M0-STATUS.md` for the tested M0 scope and outstanding checks. `PUBLISH-TO-GITHUB.md` explains how to create the private GitHub remote and push the prepared branches.

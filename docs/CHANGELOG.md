@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — M1 core pipeline progress
+
+- Added CLI version, dry-run, plan-file output, installation verification, and encoder verification commands.
+- Corrected `--plan-only` to persist the validated plan JSON at `--out`.
+- Raised the procedural renderer output to 1080×1920 at 30fps and expanded the integration smoke test to assert video dimensions, frame rate, duration, and SFX-only audio.
+- Added CLI regression coverage for version/help, dry-run JSON, and plan-file persistence.
+- Arabic TTS, local Qwen inference, SFX WAV caching, loudness normalization, and production UI remain unimplemented.
+
 ## 0.1.0 — M0 bootstrap
 
 - Established the VZ Shorts Maker product boundary and shared C++17 Core structure.

@@ -48,6 +48,15 @@ def main() -> int:
          "--vcodec", "libx264", "--out", str(output)], cwd=ROOT)
 
     probe = json.loads(run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(output)]).stdout)
+    video_streams = [stream for stream in probe.get("streams", []) if stream.get("codec_type") == "video"]
+    assert len(video_streams) == 1, f"expected one video stream, got {len(video_streams)}"
+    video = video_streams[0]
+    assert video.get("codec_name") == "h264", video
+    assert video.get("width") == 1080 and video.get("height") == 1920, video
+    assert video.get("r_frame_rate") == "30/1", video
+    duration = float(probe.get("format", {}).get("duration", 0.0))
+    assert 10.0 <= duration <= 30.0, f"unexpected video duration: {duration}"
+
     audio_streams = [stream for stream in probe.get("streams", []) if stream.get("codec_type") == "audio"]
     assert len(audio_streams) == 1, f"expected one M0 procedural-SFX audio stream, got {len(audio_streams)}"
     audio = audio_streams[0]
@@ -64,7 +73,7 @@ def main() -> int:
     assert match, "FFmpeg could not measure the generated SFX track"
     assert float(match.group(1)) > -30.0, f"procedural SFX level is too low: {match.group(0)}"
 
-    print("M0 audio policy verified: one AAC 48kHz stereo SFX track, no separate music track; TTS is not part of M0.")
+    print("M1 render/audio policy verified: 1080x1920 H.264 at 30 fps, 10–30 seconds, one AAC 48kHz stereo SFX track, no music; Arabic TTS remains pending.")
     return 0
 
 

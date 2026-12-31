@@ -9,8 +9,8 @@ struct RenderOptions {
     std::string ffmpeg_path = "ffmpeg";
     std::string font_path;
     std::string video_encoder = "libopenh264";
-    int width = 720;
-    int height = 1280;
+    int width = 1080;
+    int height = 1920;
 };
 
 // M0 procedural renderer: vertical MP4 cards with procedural SFX only (no music).

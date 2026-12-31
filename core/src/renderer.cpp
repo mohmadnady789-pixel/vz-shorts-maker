@@ -94,7 +94,7 @@ bool renderShortMp4(const ScenePlan &plan,const StylePack &style,const RenderOpt
     std::vector<std::string> validation;
     if(!validateScenePlan(plan,&validation)) { if(error)*error="invalid scene plan"; return false; }
     if(plan.style_id!=style.id) { if(error)*error="scene plan does not match selected style"; return false; }
-    if(options.width!=720||options.height!=1280) { if(error)*error="M0 renderer currently requires 720x1280 (9:16)"; return false; }
+    if(options.width!=1080||options.height!=1920) { if(error)*error="M1 renderer requires 1080x1920 (9:16)"; return false; }
     const std::string font=defaultFont(options.font_path);
     if(font.empty()||!fs::exists(font)) { if(error)*error="Arabic-capable font not found; pass --font with a licensed Cairo/Tajawal/Noto Arabic font"; return false; }
     const fs::path output=fs::absolute(options.output_path);
@@ -105,26 +105,36 @@ bool renderShortMp4(const ScenePlan &plan,const StylePack &style,const RenderOpt
     fs::create_directories(temp,ec); if(ec) { if(error)*error="cannot create render workspace"; return false; }
     const double duration=static_cast<double>(std::max(style.duration_min_sec,std::min(style.duration_max_sec,(style.duration_min_sec+style.duration_max_sec)/2)));
     const double segment=duration/static_cast<double>(plan.scenes.size());
+    const double scale=static_cast<double>(options.width)/720.0;
+    const int boxX=static_cast<int>(std::llround(44.0*scale));
+    const int boxY=static_cast<int>(std::llround(390.0*scale));
+    const int boxW=static_cast<int>(std::llround(632.0*scale));
+    const int boxH=static_cast<int>(std::llround(500.0*scale));
+    const int accentX=static_cast<int>(std::llround(90.0*scale));
+    const int accentY=static_cast<int>(std::llround(360.0*scale));
+    const int accentW=static_cast<int>(std::llround(540.0*scale));
+    const int accentH=static_cast<int>(std::llround(8.0*scale));
+    const int baseFontSize=static_cast<int>(std::llround(46.0*scale));
     std::ostringstream filters;
     for(std::size_t i=0;i<plan.scenes.size();++i) {
         const fs::path textFile=temp/("scene-"+std::to_string(i+1U)+".txt");
         if(!writeText(textFile,plan.scenes[i].text)) { fs::remove_all(temp,ec); if(error)*error="cannot write scene text file"; return false; }
         const double start=segment*static_cast<double>(i), end=segment*static_cast<double>(i+1U);
         if(i)filters<<',';
-        filters<<"drawbox=x=44:y=390:w=632:h=500:color="<<colorValue(style.accent)<<"@0.25:t=fill:enable='between(t,"<<start<<','<<end<<")',";
-        filters<<"drawbox=x=90:y=360:w=540:h=8:color="<<colorValue(style.highlight)<<"@1:t=fill:enable='between(t,"<<start<<','<<end<<")',";
+        filters<<"drawbox=x="<<boxX<<":y="<<boxY<<":w="<<boxW<<":h="<<boxH<<":color="<<colorValue(style.accent)<<"@0.25:t=fill:enable='between(t,"<<start<<','<<end<<")',";
+        filters<<"drawbox=x="<<accentX<<":y="<<accentY<<":w="<<accentW<<":h="<<accentH<<":color="<<colorValue(style.highlight)<<"@1:t=fill:enable='between(t,"<<start<<','<<end<<")',";
         std::string yExpr="(h-text_h)/2";
         std::string alphaExpr="min(1\\,max(0\\,(t-"+std::to_string(start)+")/0.18))";
-        std::string sizeExpr="46";
+        std::string sizeExpr=std::to_string(baseFontSize);
         if(plan.scenes[i].anim=="slideUp")
-            yExpr="(h-text_h)/2+if(lt(t\\,"+std::to_string(start+0.38)+")\\,("+std::to_string(start+0.38)+"-t)*150\\,0)";
+            yExpr="(h-text_h)/2+if(lt(t\\,"+std::to_string(start+0.38)+")\\,("+std::to_string(start+0.38)+"-t)*"+std::to_string(150.0*scale)+"\\,0)";
         else if(plan.scenes[i].anim=="pop")
-            sizeExpr="46*min(1\\,max(0.45\\,(t-"+std::to_string(start)+")/0.18))";
+            sizeExpr=std::to_string(baseFontSize)+"*min(1\\,max(0.45\\,(t-"+std::to_string(start)+")/0.18))";
         else if(plan.scenes[i].anim=="scalePulse")
-            sizeExpr="46*(0.96+0.04*sin(2*PI*(t-"+std::to_string(start)+")/0.7))";
+            sizeExpr=std::to_string(baseFontSize)+"*(0.96+0.04*sin(2*PI*(t-"+std::to_string(start)+")/0.7))";
         else if(plan.scenes[i].anim=="pulse")
             alphaExpr="0.78+0.22*sin(2*PI*(t-"+std::to_string(start)+")/0.8)";
-        filters<<"drawtext=fontfile='"<<escapeFilter(font)<<"':textfile='"<<escapeFilter(textFile.string())<<"':text_shaping=1:fontcolor="<<colorValue(style.text_color)<<":fontsize="<<sizeExpr<<":line_spacing=18:x=(w-text_w)/2:y="<<yExpr<<":alpha="<<alphaExpr<<":box=1:boxcolor="<<colorValue(style.background)<<"@0.96:boxborderw=30:shadowcolor=black@0.45:shadowx=2:shadowy=3:enable='between(t,"<<start<<','<<end<<")'";
+        filters<<"drawtext=fontfile='"<<escapeFilter(font)<<"':textfile='"<<escapeFilter(textFile.string())<<"':text_shaping=1:fontcolor="<<colorValue(style.text_color)<<":fontsize="<<sizeExpr<<":line_spacing="<<static_cast<int>(std::llround(18.0*scale))<<":x=(w-text_w)/2:y="<<yExpr<<":alpha="<<alphaExpr<<":box=1:boxcolor="<<colorValue(style.background)<<"@0.96:boxborderw="<<static_cast<int>(std::llround(30.0*scale))<<":shadowcolor=black@0.45:shadowx="<<static_cast<int>(std::llround(2.0*scale))<<":shadowy="<<static_cast<int>(std::llround(3.0*scale))<<":enable='between(t,"<<start<<','<<end<<")'";
     }
     struct SfxCue { std::string type; double start_seconds; double duration_seconds; };
     std::vector<SfxCue> sfxCues;
@@ -166,7 +176,7 @@ bool renderShortMp4(const ScenePlan &plan,const StylePack &style,const RenderOpt
     }
 
     std::vector<std::string> args={options.ffmpeg_path,"-hide_banner","-y",
-        "-f","lavfi","-i","color=c="+colorValue(style.background)+":s=720x1280:r=30:d="+std::to_string(duration)};
+        "-f","lavfi","-i","color=c="+colorValue(style.background)+":s="+std::to_string(options.width)+"x"+std::to_string(options.height)+":r=30:d="+std::to_string(duration)};
     if (!sfxCues.empty()) {
         args.insert(args.end(), {"-f","lavfi","-i","anullsrc=channel_layout=stereo:sample_rate=48000:duration="+std::to_string(duration)});
         for (const auto &cue : sfxCues) {

@@ -16,19 +16,20 @@ Repository: `mohmadnady789-pixel/vz-shorts-maker`
 
 - CMake configure: PASS
 - C++ build: PASS (`vz_core`, `vz-shorts`, `vz-scene-validate`, `vz-core-tests`)
-- CTest: PASS — 1/1
+- CTest: PASS — 2/2 (Core + CLI smoke)
 - Voice profile metadata validator: PASS — 6/6
-- Audio policy smoke: PASS — generated AAC audio stream (48 kHz stereo) with procedural SFX path and no music.
+- CLI smoke: PASS — version/help, dry-run JSON, and --plan-only JSON file output.
+- FFmpeg installation check: PASS on Linux.
+- Encoder check: PASS for the development-only libx264 encoder on Linux.
+- Audio/video policy smoke: PASS — H.264 1080×1920 at 30 fps, 10–30 seconds, one AAC 48 kHz stereo SFX stream, no music.
 - Git bundle integrity: PASS — bundle verified and contains complete local history.
 
 ## GitHub status
 
-- `feature/m1-voice-cloning` currently points to `cfde3b551c78995e7aeb6de8ef234fbcc74b49b73cef67e283019fc828db01a1`.
-- Its tree remains incomplete (30 file blobs): scaffold files and headers exist, but many implementation files, docs, tests, styles, and tools from the 83-file source archive are not on the remote branch.
-- The temporary partial transfer file created while testing a transfer approach was removed in commit `cfde3b551c78995e7aeb6de8ef234fbcc74b49b73cef67e283019fc828db01a1`.
+- The complete tracked source tree and inspection report were uploaded to `feature/m1-voice-cloning` in commit `ccd38c3830a5147494e74243b7372e8e8a968af7c44710682d793c14ac18eaff`.
 - `main` remains at `a421fa782425fd6604b1d60da6c036ff877c6cd856cb40473b5ce16764031d31`; it was not changed.
-- GitHub Actions for the prior partial remote commit `19e14b7ccf126e8d80d42e2b68eb36ffe7d88f0eaa2be5631a70fe0ccd17024b` failed on Ubuntu and Windows. Available metadata did not expose useful step logs, so the exact failure reason is not confirmed.
-- No PR was opened because the remote branch is not yet complete and its CI is not green.
+- GitHub Actions run #4 for the full-source commit failed on both Ubuntu and Windows. A retry (attempt 2) also failed before a runner was assigned: both jobs reported an empty runner name and zero executed steps. The logs endpoint returned 404, so the root cause is not confirmed. This is not evidence that the build steps themselves failed.
+- The M1 progress change is being committed on this feature branch only. No PR is opened and nothing is merged into `develop` or `main` while remote CI is not green.
 
 ## Implementation gaps — do not treat this as release-ready
 
@@ -36,7 +37,3 @@ Repository: `mohmadnady789-pixel/vz-shorts-maker`
 - Arabic TTS engine and a commercially cleared Arabic voice/checkpoint are not integrated.
 - My Voice is currently only a metadata/consent-policy validator; real voice capture, local synthesis, encrypted profile storage, OS key protection, secure deletion, and runtime integration remain unimplemented.
 - No Windows packaged installer or Android APK was produced in this validation.
-
-## Transfer limitation
-
-The available GitHub connection in this session can create/update individual text files and Git objects, but does not expose a direct Git push or bulk archive upload operation. The complete local source archive is validated, but it has **not** been uploaded as a complete tree to the remote branch.

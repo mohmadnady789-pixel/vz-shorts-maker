@@ -1,0 +1,23 @@
+name: VZ Shorts Maker Release Gate
+
+on:
+  workflow_dispatch:
+	push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release-gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check milestone release gates
+        run: |
+          test -f docs/CHANGELOG.md
+          if [ ! -f tools/eval_harness/run.py ] || [ ! -f tools/pack_builder/build_pack.py ]; then
+            echo "Release is not enabled before evaluation and signed pack-building are implemented."
+            exit 0
+          fi
+          echo "Evaluation and signed pack build are present; full release workflow still requires review."

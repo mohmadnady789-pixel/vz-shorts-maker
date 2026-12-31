@@ -1,0 +1,24 @@
+name: VZ Shorts Maker Desktop
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-core-cli:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build shared core and CLI prototype
+        run: cmake --build build --config Release --parallel 2
+      - name: Run tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+# Qt Widgets UI and NSIS/portable packaging are added in M2. This workflow
+# intentionally does not call the CLI a finished Desktop application.

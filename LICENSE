@@ -1,0 +1,17 @@
+VZID PROPRIETARY SOFTWARE LICENSE
+
+Copyright (c) 2026 VZID. All rights reserved.
+
+This repository and the original VZ Shorts Maker source code are proprietary and
+confidential to VZID unless a file explicitly states otherwise. No permission is
+granted to copy, modify, distribute, sublicense, reverse engineer, or create
+derivative works from the proprietary portions except under a separate written
+agreement with VZID.
+
+Third-party components retain their own licenses. Their notices are collected
+under LICENSES/. This license does not replace or restrict those third-party
+licenses. Model weights, fonts, runtime binaries, and other external assets must
+be reviewed and distributed only under their respective terms.
+
+This is a project-source license notice, not a substitute for legal review or a
+commercial end-user license agreement.

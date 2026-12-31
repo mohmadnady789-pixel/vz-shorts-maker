@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vzid.cc/schemas/vz-shorts-scene-plan-v1.json",
+  "title": "VZ Shorts Maker Scene Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["style_id", "scenes"],
+  "properties": {
+    "style_id": { "type": "string", "minLength": 1 },
+    "scenes": {
+      "type": "array", "minItems": 2, "maxItems": 12,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["type", "text", "emphasis", "anim"],
+        "properties": {
+          "type": { "type": "string", "enum": ["hook", "card", "highlight", "cta"] },
+          "text": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "emphasis": { "type": "array", "items": { "type": "string" } },
+          "icon": { "type": "string", "minLength": 1 },
+          "anim": { "type": "string", "enum": ["pop", "slideUp", "scalePulse", "pulse"] }
+        }
+      }
+    }
+  }
+}

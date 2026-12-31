@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vzid.cc/schemas/vz-shorts-style-pack-v1.json",
+  "title": "VZ Shorts Maker Style Pack",
+  "type": "object",
+  "required": ["id", "name", "version", "ratio", "fps", "duration_target_sec", "theme", "rules", "audio", "renderer"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "ratio": { "const": "9:16" },
+    "fps": { "const": 30 },
+    "duration_target_sec": { "type": "array", "prefixItems": [{"type":"integer","minimum":1},{"type":"integer","minimum":1}], "minItems":2, "maxItems": 2 },
+    "theme": { "type": "object", "required": ["bg","text","accent","highlight","font_family"], "properties": {"bg":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"text":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"accent":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"highlight":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"font_family":{"type":"string"}} },
+    "rules": { "type": "object", "required": ["hook_max_words","card_max_words","cards_count","cta_text_default","emphasis_on"], "properties": {"hook_max_words":{"type":"integer","minimum":1},"card_max_words":{"type":"integer","minimum":1},"cards_count":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1}},"cta_text_default":{"type":"string"},"emphasis_on":{"type":"array","items":{"type":"string"}}}} },
+    "audio": {
+      "type": "object",
+      "required": ["mode", "sfx_pack", "gap_between_scenes_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["voice_only", "voice_with_sfx"], "default": "voice_with_sfx" },
+        "sfx_pack": { "enum": ["minimal", "subtle"], "default": "subtle" },
+        "gap_between_scenes_ms": { "type": "integer", "minimum": 0, "maximum": 2000, "default": 250 }
+      }
+    },
+    "renderer": { "type": "string", "minLength": 1 }
+  }
+}

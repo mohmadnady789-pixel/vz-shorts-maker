@@ -1,0 +1,44 @@
+cmake_minimum_required(VERSION 3.20)
+project(VZShortsMaker VERSION 0.1.0 LANGUAGES CXX)
+
+option(VZ_BUILD_TESTS "Build VZ Shorts Maker unit tests" ON)
+option(VZ_BUILD_CLI "Build the command-line prototype" ON)
+option(VZ_BUILD_QT_DESKTOP "Build the Qt Widgets desktop shell" OFF)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(vz_core
+    core/src/json_value.cpp
+    core/src/scene_plan.cpp
+    core/src/style_pack.cpp
+    core/src/fallback_planner.cpp
+    core/src/renderer.cpp
+)
+target_include_directories(vz_core PUBLIC core/include PRIVATE core/src)
+target_compile_features(vz_core PUBLIC cxx_std_17)
+if(MSVC)
+  target_compile_options(vz_core PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(vz_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
+endif()
+
+if(VZ_BUILD_CLI)
+  add_executable(vz-shorts tools/cli/main.cpp)
+  target_link_libraries(vz-shorts PRIVATE vz_core)
+  add_executable(vz-scene-validate tools/scene_validator/main.cpp)
+  target_link_libraries(vz-scene-validate PRIVATE vz_core)
+endif()
+
+if(VZ_BUILD_TESTS)
+  enable_testing()
+  add_executable(vz-core-tests tests/core_tests.cpp)
+  target_link_libraries(vz-core-tests PRIVATE vz_core)
+  add_test(NAME vz-core-tests COMMAND vz-core-tests)
+  set_tests_properties(vz-core-tests PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
+if(VZ_BUILD_QT_DESKTOP)
+  add_subdirectory(desktop)
+endif()

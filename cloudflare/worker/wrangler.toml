@@ -1,0 +1,15 @@
+name = "vz-shorts-maker-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-31"
+
+# Provision D1/R2 only after owner review. Never commit IDs, tokens, or secrets.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "vz-shorts-maker"
+# database_id = "SET_IN_CLOUDFLARE_DASHBOARD"
+# [[r2_buckets]]
+# binding = "TRAINING"
+# bucket_name = "vz-shorts-training"
+# [[r2_buckets]]
+# binding = "UPDATES"
+# bucket_name = "vz-shorts-updates"

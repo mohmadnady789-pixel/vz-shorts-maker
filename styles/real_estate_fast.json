@@ -1,0 +1,39 @@
+{
+  "id": "real_estate_fast",
+  "name": "عقار سريع",
+  "version": 1,
+  "ratio": "9:16",
+  "fps": 30,
+  "duration_target_sec": [
+    15,
+    25
+  ],
+  "theme": {
+    "bg": "#102A2A",
+    "text": "#FFFFFF",
+    "accent": "#0D9488",
+    "highlight": "#FBBF24",
+    "font_family": "Cairo-Bold"
+  },
+  "rules": {
+    "hook_max_words": 7,
+    "card_max_words": 12,
+    "cards_count": [
+      3,
+      4
+    ],
+    "cta_text_default": "تواصل لمعرفة التفاصيل",
+    "emphasis_on": [
+      "price",
+      "area",
+      "location",
+      "numbers"
+    ]
+  },
+  "audio": {
+    "mode": "voice_with_sfx",
+    "sfx_pack": "subtle",
+    "gap_between_scenes_ms": 250
+  },
+  "renderer": "real_estate_fast_v1"
+}

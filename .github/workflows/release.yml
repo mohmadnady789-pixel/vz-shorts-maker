@@ -2,7 +2,7 @@ name: VZ Shorts Maker Release Gate
 
 on:
   workflow_dispatch:
-	push:
+  push:
     tags: ["v*"]
 
 permissions:

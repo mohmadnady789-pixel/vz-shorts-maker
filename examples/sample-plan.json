@@ -1,0 +1,29 @@
+{
+  "style_id": "neon_bento",
+  "scenes": [
+    {
+      "type": "hook",
+      "text": "غيّر يومك بخمس خطوات بسيطة",
+      "emphasis": ["خمس خطوات"],
+      "anim": "pop"
+    },
+    {
+      "type": "card",
+      "text": "ابدأ بأهم مهمة قبل فتح الإشعارات",
+      "emphasis": ["أهم مهمة"],
+      "anim": "slideUp"
+    },
+    {
+      "type": "highlight",
+      "text": "قسّم العمل إلى فترات قصيرة",
+      "emphasis": ["فترات قصيرة"],
+      "anim": "scalePulse"
+    },
+    {
+      "type": "cta",
+      "text": "تابعنا للمزيد من النصائح",
+      "emphasis": ["تابعنا"],
+      "anim": "pulse"
+    }
+  ]
+}

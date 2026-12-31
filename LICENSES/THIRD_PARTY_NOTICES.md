@@ -12,7 +12,7 @@ This file is an inventory, not a substitute for bundling the exact license and n
 | OpenH264 | intended H.264 release encoder | FFmpeg must be built with `--enable-libopenh264`; include the applicable OpenH264 binary/patent notices and exact version information. |
 | Cairo / Tajawal / Noto Arabic fonts | Arabic typography | Verify exact font file license and preserve copyright/OFL texts for every redistributed font. Fonts are not bundled in M0. |
 
-## Piper legal decision — Blocks M1 production integration
+## Piper legal decision — blocks M1 production integration
 
 The original specification describes Piper as MIT. That description is true of the archived `rhasspy/piper` repository, but its own repository points development to `OHF-Voice/piper1-gpl`, whose engine is GPL-3.0-or-later. The maintained project also says voice licenses come from the training corpus/voice author and are not granted by the Piper project. Therefore M0 keeps only a TTS abstraction and does not vendor Piper. Before M1, VZID must choose a reviewed implementation/version and a commercially redistributable Arabic voice, or obtain any required commercial permissions. Do not infer voice rights from the engine license.
 

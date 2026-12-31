@@ -1,0 +1,37 @@
+{
+  "id": "bold_quote",
+  "name": "اقتباس جريء",
+  "version": 1,
+  "ratio": "9:16",
+  "fps": 30,
+  "duration_target_sec": [
+    12,
+    20
+  ],
+  "theme": {
+    "bg": "#171717",
+    "text": "#FAFAF9",
+    "accent": "#EA580C",
+    "highlight": "#FDE047",
+    "font_family": "Tajawal-ExtraBold"
+  },
+  "rules": {
+    "hook_max_words": 6,
+    "card_max_words": 10,
+    "cards_count": [
+      2,
+      4
+    ],
+    "cta_text_default": "احفظ الاقتباس وشاركه",
+    "emphasis_on": [
+      "quoted",
+      "verbs"
+    ]
+  },
+  "audio": {
+    "mode": "voice_with_sfx",
+    "sfx_pack": "subtle",
+    "gap_between_scenes_ms": 250
+  },
+  "renderer": "bold_quote_v1"
+}

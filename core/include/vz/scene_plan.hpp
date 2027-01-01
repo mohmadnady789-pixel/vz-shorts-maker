@@ -13,9 +13,15 @@ struct Scene {
     std::vector<std::string> emphasis;
     std::optional<std::string> icon;
     std::string anim;
+    std::optional<std::string> caption;
+    std::optional<std::string> illustration_id;
+    std::optional<std::string> callout;
+    std::optional<JsonValue> stat;
+    std::optional<JsonValue> avatar;
 };
 
 struct ScenePlan {
+    std::string schema_version = "3.1";
     std::string style_id;
     std::vector<Scene> scenes;
 };

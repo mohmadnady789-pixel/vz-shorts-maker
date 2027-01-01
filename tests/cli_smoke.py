@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(args, check=True, text=True, capture_output=True)
+    return subprocess.run(args, check=True, text=True, encoding="utf-8", capture_output=True)
 
 
 def main() -> int:
@@ -20,6 +20,9 @@ def main() -> int:
     version = run([cli, "--version"]).stdout.strip()
     assert version.startswith("VZ Shorts Maker "), version
     run([cli, "--help"])
+
+    no_voice = subprocess.run([cli, "--cli", "--title", "عنوان", "--desc", "وصف", "--style", "neon_bento", "--out", "must-not-render.mp4"], text=True, capture_output=True)
+    assert no_voice.returncode == 2 and "Arabic TTS is required" in no_voice.stderr, no_voice.stderr
 
     common = [
         "--cli", "--title", "اختبار الأوامر", "--desc",

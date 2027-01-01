@@ -13,7 +13,9 @@
     "text": "#FFFFFF",
     "accent": "#A855F7",
     "highlight": "#FACC15",
-    "font_family": "Cairo-Black"
+    "font_family": "Cairo-Black",
+    "bg_alt": "#0B0F19",
+    "danger": "#DC2626"
   },
   "rules": {
     "hook_max_words": 7,
@@ -26,12 +28,58 @@
     "emphasis_on": [
       "numbers",
       "quoted"
-    ]
+    ],
+    "hook_type": "question_or_statement",
+    "min_scenes": 3,
+    "max_scenes": 8
   },
   "audio": {
     "mode": "voice_with_sfx",
-    "sfx_pack": "subtle",
-    "gap_between_scenes_ms": 250
+    "sfx_allowed": [
+      "whoosh",
+      "click"
+    ],
+    "sfx_tonal": false,
+    "gap_between_scenes_ms": 250,
+    "tts_engine": "silma",
+    "tts_voice": "ar_msa_default",
+    "tts_speed": 1.0,
+    "loudness": {
+      "target_lufs": -14,
+      "true_peak_db": -1
+    }
   },
-  "renderer": "neon_bento_v1"
+  "renderer": "neon_bento_v1",
+  "layout": {
+    "safe_margin_px": 64,
+    "title_size_px": 100,
+    "body_size_px": 54,
+    "text_align": "right",
+    "caption_box": {
+      "enabled": true,
+      "position": "bottom",
+      "bg": "#000000CC",
+      "text": "#FFFFFF",
+      "font_size_px": 40,
+      "padding_px": 18
+    }
+  },
+  "assets_policy": {
+    "allow_still_images": false,
+    "allow_broll": false,
+    "allow_flat_shapes": true,
+    "allow_characters_no_features": true,
+    "allow_characters_with_features": false,
+    "allow_music": false,
+    "allow_sfx_nontonal": true,
+    "allow_sfx_tonal": false,
+    "allow_external_assets": false,
+    "allow_procedural_only": true
+  },
+  "scene_types": [
+    "hook",
+    "card",
+    "highlight",
+    "cta"
+  ]
 }

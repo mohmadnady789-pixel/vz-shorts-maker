@@ -1,0 +1,47 @@
+{
+  "schema_version": "3.1",
+  "style_id": "learn_steps",
+  "scenes": [
+    {
+      "type": "hook",
+      "text": "كيف تتعلم مهارة جديدة؟",
+      "emphasis": [],
+      "anim": "pop",
+      "caption": "كيف تتعلم مهارة جديدة؟",
+      "illustration_id": "step_badge"
+    },
+    {
+      "type": "card",
+      "text": "ابدأ بهدف صغير وواضح.",
+      "emphasis": [],
+      "anim": "slideUp",
+      "caption": "ابدأ بهدف صغير وواضح.",
+      "illustration_id": "checklist_tick",
+      "callout": "معلومة توضيحية",
+      "stat": {
+        "value": "01",
+        "label": "خطوة"
+      }
+    },
+    {
+      "type": "highlight",
+      "text": "تدرّب يومياً ثم راجع تقدمك.",
+      "emphasis": [],
+      "anim": "scalePulse",
+      "caption": "تدرّب يومياً ثم راجع تقدمك.",
+      "illustration_id": "lightbulb_icon",
+      "stat": {
+        "value": 92.5,
+        "label": "مثال توضيحي"
+      }
+    },
+    {
+      "type": "cta",
+      "text": "احفظ الخطوات وابدأ اليوم.",
+      "emphasis": [],
+      "anim": "pulse",
+      "caption": "احفظ الخطوات وابدأ اليوم.",
+      "illustration_id": "target_goal"
+    }
+  ]
+}

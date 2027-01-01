@@ -8,6 +8,7 @@ struct RenderOptions {
     std::string output_path;
     std::string ffmpeg_path = "ffmpeg";
     std::string font_path;
+    std::string voice_wav_path; // Optional locally synthesized SILMA speech WAV; never downloaded by the renderer.
     std::string video_encoder = "libopenh264";
     int width = 1080;
     int height = 1920;

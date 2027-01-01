@@ -1,11 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://vzid.cc/schemas/vz-shorts-scene-plan-v1.json",
-  "title": "VZ Shorts Maker Scene Plan",
+  "$id": "https://vzid.cc/schemas/vz-shorts-scene-plan-v3.1.json",
+  "title": "VZ Shorts Maker Scene Plan v3.1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["style_id", "scenes"],
+  "required": ["schema_version", "style_id", "scenes"],
   "properties": {
+    "schema_version": { "const": "3.1" },
     "style_id": { "type": "string", "minLength": 1 },
     "scenes": {
       "type": "array", "minItems": 2, "maxItems": 12,
@@ -16,8 +17,35 @@
           "type": { "type": "string", "enum": ["hook", "card", "highlight", "cta"] },
           "text": { "type": "string", "minLength": 1, "maxLength": 80 },
           "emphasis": { "type": "array", "items": { "type": "string" } },
-          "icon": { "type": "string", "minLength": 1 },
-          "anim": { "type": "string", "enum": ["pop", "slideUp", "scalePulse", "pulse"] }
+          "icon": { "type": "string", "enum": ["open_book_icon", "chart_bar_delta", "arrow_up", "arrow_down", "question_mark", "exclamation_mark", "spark"] },
+          "anim": { "type": "string", "enum": ["pop", "slideUp", "scalePulse", "pulse"] },
+          "caption": { "type": "string", "maxLength": 120 },
+          "illustration_id": {
+            "type": "string",
+            "enum": [
+              "open_book_icon", "chart_bar_delta", "arrow_up", "arrow_down", "question_mark", "exclamation_mark",
+              "avatar_silhouette_node", "rule_card_stack", "window_frame_mock", "bookmark_badge", "flow_connector_arrow", "status_check_ring", "error_alert_frame",
+              "mosque_silhouette", "crescent_moon", "prayer_beads", "lantern_icon", "kaaba_silhouette",
+              "breaking_bar", "location_pin", "clock_icon", "alert_triangle", "broadcast_antenna",
+              "chip_cpu", "battery_meter", "screen_display", "spec_table_visual", "rating_stars", "cable_connector",
+              "currency_coin", "chart_candlestick", "up_arrow_trend", "down_arrow_trend", "bank_building", "wallet_icon",
+              "step_badge", "checklist_tick", "lightbulb_icon", "pencil_note", "target_goal", "step_number_badge", "spark"
+            ]
+          },
+          "callout": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "stat": {
+            "type": "object", "additionalProperties": false, "required": ["value"],
+            "properties": {
+              "value": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 32 }, { "type": "number" }] },
+              "label": { "type": "string", "maxLength": 60 }
+            }
+          },
+          "avatar": {
+            "anyOf": [
+              { "type": "boolean" },
+              { "type": "object", "additionalProperties": false, "required": ["type"], "properties": { "type": { "enum": ["silhouette", "geometric"] } } }
+            ]
+          }
         }
       }
     }

@@ -1,28 +1,104 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://vzid.cc/schemas/vz-shorts-style-pack-v1.json",
-  "title": "VZ Shorts Maker Style Pack",
+  "$id": "https://vzid.cc/schemas/vz-shorts-style-pack-v3.1.json",
+  "title": "VZ Shorts Maker Style Pack v3.1",
   "type": "object",
-  "required": ["id", "name", "version", "ratio", "fps", "duration_target_sec", "theme", "rules", "audio", "renderer"],
+  "additionalProperties": false,
+  "required": ["id", "name", "version", "ratio", "fps", "duration_target_sec", "theme", "layout", "rules", "audio", "assets_policy", "scene_types", "renderer"],
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "id": { "enum": ["neon_bento", "bold_quote", "real_estate_fast", "explainer_doc", "dark_ui_infographic", "islamic_reminder", "news_alert", "tech_breakdown", "finance_pulse", "learn_steps"] },
     "name": { "type": "string", "minLength": 1 },
-    "version": { "type": "integer", "minimum": 1 },
+    "version": { "const": 1 },
     "ratio": { "const": "9:16" },
     "fps": { "const": 30 },
-    "duration_target_sec": { "type": "array", "prefixItems": [{"type":"integer","minimum":1},{"type":"integer","minimum":1}], "minItems":2, "maxItems":2 },
-    "theme": { "type": "object", "required": ["bg","text","accent","highlight","font_family"], "properties": {"bg":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"text":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"accent":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"highlight":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"font_family":{"type":"string"}} },
-    "rules": { "type": "object", "required": ["hook_max_words","card_max_words","cards_count","cta_text_default","emphasis_on"], "properties": {"hook_max_words":{"type":"integer","minimum":1},"card_max_words":{"type":"integer","minimum":1},"cards_count":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1}},"cta_text_default":{"type":"string"},"emphasis_on":{"type":"array","items":{"type":"string"}}} },
-    "audio": {
-      "type": "object",
-      "required": ["mode", "sfx_pack", "gap_between_scenes_ms"],
-      "additionalProperties": false,
+    "duration_target_sec": { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 1 }, { "type": "integer", "minimum": 1 }], "minItems": 2, "maxItems": 2 },
+    "theme": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bg", "bg_alt", "text", "accent", "highlight", "danger", "font_family"],
       "properties": {
-        "mode": { "enum": ["voice_only", "voice_with_sfx"], "default": "voice_with_sfx" },
-        "sfx_pack": { "enum": ["minimal", "subtle"], "default": "subtle" },
-        "gap_between_scenes_ms": { "type": "integer", "minimum": 0, "maximum": 2000, "default": 250 }
+        "bg": { "$ref": "#/$defs/color" }, "bg_alt": { "$ref": "#/$defs/color" },
+        "text": { "$ref": "#/$defs/color" }, "accent": { "$ref": "#/$defs/color" },
+        "highlight": { "$ref": "#/$defs/color" }, "danger": { "$ref": "#/$defs/color" },
+        "font_family": { "type": "string", "minLength": 1 }
       }
     },
-    "renderer": { "type": "string", "minLength": 1 }
-  }
+    "layout": {
+      "type": "object", "additionalProperties": false,
+      "required": ["safe_margin_px", "title_size_px", "body_size_px", "text_align", "caption_box"],
+      "properties": {
+        "safe_margin_px": { "type": "integer", "minimum": 0, "maximum": 240 },
+        "title_size_px": { "type": "integer", "minimum": 24, "maximum": 180 },
+        "body_size_px": { "type": "integer", "minimum": 20, "maximum": 120 },
+        "text_align": { "enum": ["right", "center", "left"] },
+        "caption_box": {
+          "type": "object", "additionalProperties": false,
+          "required": ["enabled", "position", "bg", "text", "font_size_px", "padding_px"],
+          "properties": {
+            "enabled": { "const": true }, "position": { "const": "bottom" },
+            "bg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{8}$" },
+            "text": { "$ref": "#/$defs/color" },
+            "font_size_px": { "type": "integer", "minimum": 20, "maximum": 80 },
+            "padding_px": { "type": "integer", "minimum": 0, "maximum": 64 }
+          }
+        },
+        "top_bar": {
+          "type": "object", "additionalProperties": false,
+          "required": ["enabled", "text", "bg", "text_color", "height_px"],
+          "properties": {
+            "enabled": { "type": "boolean" }, "text": { "type": "string", "minLength": 1, "maxLength": 32 },
+            "bg": { "$ref": "#/$defs/color" }, "text_color": { "$ref": "#/$defs/color" },
+            "height_px": { "type": "integer", "minimum": 32, "maximum": 240 }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hook_type", "hook_max_words", "card_max_words", "cards_count", "min_scenes", "max_scenes", "cta_text_default", "emphasis_on"],
+      "properties": {
+        "hook_type": { "type": "string" }, "hook_max_words": { "type": "integer", "minimum": 1 },
+        "card_max_words": { "type": "integer", "minimum": 1 },
+        "cards_count": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
+        "min_scenes": { "type": "integer", "minimum": 2, "maximum": 12 }, "max_scenes": { "type": "integer", "minimum": 2, "maximum": 12 },
+        "cta_text_default": { "type": "string", "minLength": 1 }, "emphasis_on": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "audio": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "sfx_allowed", "sfx_tonal", "gap_between_scenes_ms", "tts_engine", "tts_voice", "tts_speed", "loudness"],
+      "properties": {
+        "mode": { "const": "voice_with_sfx" },
+        "sfx_allowed": { "const": ["whoosh", "click"] }, "sfx_tonal": { "const": false },
+        "gap_between_scenes_ms": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "tts_engine": { "const": "silma" }, "tts_voice": { "const": "ar_msa_default" }, "tts_speed": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "loudness": { "type": "object", "additionalProperties": false, "required": ["target_lufs", "true_peak_db"], "properties": { "target_lufs": { "const": -14 }, "true_peak_db": { "const": -1 } } }
+      }
+    },
+    "assets_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["allow_still_images", "allow_broll", "allow_flat_shapes", "allow_characters_no_features", "allow_characters_with_features", "allow_music", "allow_sfx_nontonal", "allow_sfx_tonal", "allow_external_assets", "allow_procedural_only"],
+      "properties": {
+        "allow_still_images": { "const": false }, "allow_broll": { "const": false }, "allow_flat_shapes": { "const": true },
+        "allow_characters_no_features": { "const": true }, "allow_characters_with_features": { "const": false },
+        "allow_music": { "const": false }, "allow_sfx_nontonal": { "const": true }, "allow_sfx_tonal": { "const": false },
+        "allow_external_assets": { "const": false }, "allow_procedural_only": { "const": true }
+      }
+    },
+    "scene_types": { "const": ["hook", "card", "highlight", "cta"] },
+    "renderer": { "enum": ["neon_bento_v1", "bold_quote_v1", "real_estate_fast_v1", "explainer_doc_v1", "dark_ui_infographic_v1", "islamic_reminder_v1", "news_alert_v1", "tech_breakdown_v1", "finance_pulse_v1", "learn_steps_v1"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "id": { "const": "news_alert" } }, "required": ["id"] },
+      "then": {
+        "properties": {
+          "layout": {
+            "required": ["top_bar"],
+            "properties": { "top_bar": { "properties": { "enabled": { "const": true }, "text": { "const": "خبر عاجل" } } } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": { "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" } }
 }

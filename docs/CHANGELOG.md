@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — consolidated 10 procedural styles
+
+- Added the final ten StylePacks, mandatory caption boxes, persistent news top bar, and schema-v3.1 ScenePlan optional fields.
+- Added a deterministic procedural vector illustration registry and style-specific procedural compositions. Scene timing uses half-open intervals; stat values and Arabic labels render separately to avoid RTL/LTR overlap.
+- Added per-style ScenePlan examples, ten eval-harness cases, visible-caption and frame-hash acceptance checks, no-external-asset/network checks, and an offline SILMA adapter.
+- Production CLI rendering now requires local speech audio; SFX-only renders require explicit `--sfx-preview` and are marked test-only.
+- TTS end-to-end acceptance remains gated on a locally installed SILMA model and a licensed speaker reference WAV; no voice sample is bundled.
+
 ## Unreleased — M1 core pipeline progress
 
 - Added CLI version, dry-run, plan-file output, installation verification, and encoder verification commands.
@@ -16,6 +24,6 @@
 - Added deterministic Rule-Based fallback and two-attempt planner contract.
 - Added CLI MP4 prototype using FFmpeg drawtext and procedural SFX only.
 - Applied the owner audio amendment: no music generation, voice + clean SFX only; migrated StylePack audio fields and CI checks.
-- Added unit tests, GitHub Actions workflow definitions, an M0 verification record, and architecture/security/license documentation. GitHub Actions has not run because no remote repository has been created/pushed yet.
+- Added unit tests, GitHub Actions workflow definitions, an M0 verification record, and architecture/security/license documentation. The repository now has a remote; earlier Actions jobs failed before hosted runner assignment, and the current 10-style workflow is included for the feature branch.
 
 Not included yet: Qwen/llama.cpp inference, Arabic TTS, desktop Qt UI, Android UI/JNI, encrypted models, production Ed25519 licenses, and Cloudflare deployment.

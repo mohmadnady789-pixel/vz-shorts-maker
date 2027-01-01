@@ -1,3 +1,7 @@
+# Consolidated Styles Amendment — v1.0 (supersedes earlier style-count text)
+
+The final v1.0 catalog is exactly ten procedural styles: `neon_bento`, `bold_quote`, `real_estate_fast`, `explainer_doc`, `dark_ui_infographic`, `islamic_reminder`, `news_alert`, `tech_breakdown`, `finance_pulse`, `learn_steps`. Every style has an enabled caption_box, no music, only local Arabic TTS plus non-tonal procedural whoosh/click SFX, no external images/audio, and no facial features. ScenePlan schema v3.1 accepts optional `caption`, `illustration_id`, `callout`, `stat` (string or numeric value), and `avatar` on any scene; unknown illustrations and facial avatars are rejected. `news_alert.layout.top_bar` is supported. Any earlier text below that describes only three/five styles, ScenePlan versions before 3.1, or a different audio schema is superseded by this amendment and `docs/STYLE_FORMAT.md`, `docs/SCENE_SCHEMA.md`, and `docs/AUDIO.md`.
+
 # VZ SHORTS MAKER — CONTINUE FROM M0 TO FULL RELEASE (v1.0.0)
 
 M0 مقبول رسميًا. عمل ممتاز في Core + CLI + الفيديو التجريبي، واكتشاف ترخيص Piper كان صح.
@@ -30,7 +34,7 @@ M0 مقبول رسميًا. عمل ممتاز في Core + CLI + الفيديو �
 - وثّق القرار النهائي في `docs/AUDIO.md` و `docs/LICENSING.md`.
 
 1.3) الترميز (Encoder)
-- Dev/Test: libx264 مسموح.
+- Dev/Test: OpenH264 (`libopenh264`) أو Hardware H.264 encoder فقط؛ يمنع `libx264` في جميع الاختبارات والبنائيات.
 - Production (Setup/Portable/APK release): **OpenH264 (BSD)** أو Hardware encoder.
 - CI يجب أن يفشل بناء الإصدار إذا لم يتوفر OpenH264.
 - أضف `--verify-encoder` إلى CLI (يرجع 0 عند توفر Encoder إنتاجي).
@@ -85,7 +89,7 @@ This amendment is mandatory and supplements M1/M2/M4. It does not replace the No
 - توليد WAV لكل SFX وتخزينه في Cache بمفتاح SHA-256(type + normalized params).
 - فجوة افتراضية بين المشاهد 250ms وفق StylePack.
 - Renderer: QPainter offscreen بدقة **1080×1920**، 30fps، RTL عربي صحيح (shaping).
-- Export: FFmpeg mux إلى MP4 (OpenH264/HW في بناء الإصدار؛ libx264 مسموح في dev فقط).
+- Export: FFmpeg mux إلى MP4 باستخدام OpenH264 أو Hardware H.264 encoder فقط؛ يمنع libx264 في الاختبارات وبناء المنتج.
 - CLI كامل:
   vz-shorts --cli --title "..." --desc "..." --style neon_bento --out out.mp4
   --plan-only --out plan.json
@@ -199,7 +203,7 @@ This amendment is mandatory and supplements M1/M2/M4. It does not replace the No
 §8) M6 — Release v1.0.0
 ====================================================================
 المخرجات:
-- 5 استايلات إجمالًا (أضف 2 إلى الـ3 الحالية). موثقة في STYLE_FORMAT.md.
+- 10 استايلات نهائية إجمالًا (5 سابقة + 5 جديدة). موثقة في STYLE_FORMAT.md.
 - شاشات داخل التطبيق: Help، About، Privacy، ToS.
 - About: Proprietary VZID + Third-party notices.
 - Wizard (First-run): حالة الترخيص، وجود الموديل، فحص Encoder، Consent.

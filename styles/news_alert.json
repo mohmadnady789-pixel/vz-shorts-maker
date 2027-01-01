@@ -1,0 +1,94 @@
+{
+  "id": "news_alert",
+  "name": "أخبار عاجلة",
+  "version": 1,
+  "ratio": "9:16",
+  "fps": 30,
+  "duration_target_sec": [
+    10,
+    25
+  ],
+  "theme": {
+    "bg": "#0A0A0A",
+    "bg_alt": "#1A1A1A",
+    "text": "#FFFFFF",
+    "accent": "#DC2626",
+    "highlight": "#FACC15",
+    "danger": "#EF4444",
+    "font_family": "Cairo-Black"
+  },
+  "layout": {
+    "safe_margin_px": 64,
+    "title_size_px": 120,
+    "body_size_px": 52,
+    "text_align": "right",
+    "caption_box": {
+      "enabled": true,
+      "position": "bottom",
+      "bg": "#000000DD",
+      "text": "#FFFFFF",
+      "font_size_px": 44,
+      "padding_px": 18
+    },
+    "top_bar": {
+      "enabled": true,
+      "text": "خبر عاجل",
+      "bg": "#DC2626",
+      "text_color": "#FFFFFF",
+      "height_px": 80
+    }
+  },
+  "rules": {
+    "hook_type": "statement",
+    "hook_max_words": 6,
+    "card_max_words": 10,
+    "cards_count": [
+      1,
+      3
+    ],
+    "min_scenes": 2,
+    "max_scenes": 6,
+    "cta_text_default": "تابع للتفاصيل",
+    "emphasis_on": [
+      "numbers",
+      "locations",
+      "dates",
+      "quoted"
+    ]
+  },
+  "audio": {
+    "mode": "voice_with_sfx",
+    "sfx_allowed": [
+      "whoosh",
+      "click"
+    ],
+    "sfx_tonal": false,
+    "gap_between_scenes_ms": 200,
+    "tts_engine": "silma",
+    "tts_voice": "ar_msa_default",
+    "tts_speed": 1.15,
+    "loudness": {
+      "target_lufs": -14,
+      "true_peak_db": -1
+    }
+  },
+  "assets_policy": {
+    "allow_still_images": false,
+    "allow_broll": false,
+    "allow_flat_shapes": true,
+    "allow_characters_no_features": true,
+    "allow_characters_with_features": false,
+    "allow_music": false,
+    "allow_sfx_nontonal": true,
+    "allow_sfx_tonal": false,
+    "allow_external_assets": false,
+    "allow_procedural_only": true
+  },
+  "scene_types": [
+    "hook",
+    "card",
+    "highlight",
+    "cta"
+  ],
+  "renderer": "news_alert_v1"
+}

@@ -1,6 +1,8 @@
 # VZ Shorts Maker
 
-**Offline-first, style-based Shorts generator for VZID.**
+**10 Procedural Shorts Styles — No Music, No Facial Features, 100% Local.**
+
+Offline-first, style-based Shorts generator for VZID.
 
 > **VZ Shorts Maker — No Music. Voice + Clean SFX Only.**
 > Export the voice and clean procedural effects; add music yourself inside TikTok, Instagram Reels, or YouTube when publishing.
@@ -18,11 +20,11 @@ VZ Shorts Maker creates vertical 9:16 MP4 videos from a style pack, a title, and
 - Cloudflare is optional and limited to updates and explicitly consented JSON training uploads. User video, audio, and images never upload.
 - Never commit model weights, secrets, signing keys, or user datasets.
 
-## M0 status
+## Current core and styles status
 
-M0 bootstrap currently includes the shared C++17 core, strict Scene Plan parsing/validation, Style Pack parsing/validation, deterministic fallback planning, a CLI prototype, three style packs, unit tests, CI, and architecture/security documentation.
+The current source includes a shared C++17 Core, ScenePlan Schema v3.1, ten procedural StylePacks, a procedural illustration registry, deterministic rule-based fallback, CLI renderer, local SILMA adapter integration, and validation/test harnesses.
 
-The CLI currently produces a vertical MP4 with procedural motion-graphics cards and generated SFX only; it does not generate music. **Arabic speech/TTS, local Qwen inference, encrypted model containers, production licensing, Windows GUI, and Android UI are not complete yet.** They are later milestones, not silently simulated features. The TTS engine and Arabic voice still require a commercial-license decision; see `docs/AUDIO.md` and `docs/LICENSING.md`.
+The CLI can render 1080×1920/30 procedural MP4s with captions and non-tonal whoosh/click SFX. Production rendering requires local Arabic speech (`--voice-reference` with a licensed local reference or `--voice-wav`); `--sfx-preview` is test-only and never silently replaces TTS. SILMA v1 is reference-audio-conditioned, so no default speaker recording is bundled. The exact weights and speaker sample must be installed locally and rights-cleared. Qwen inference, full production Qt/Android UI, encrypted model containers and commercial packaging remain separate release gates.
 
 ## Build locally
 
@@ -47,13 +49,15 @@ Generate a first demo:
 
 On Windows, run `build\\Release\\vz-shorts.exe` and provide the same arguments. The default release encoder is `libopenh264` (the intended LGPL-friendly path, only when FFmpeg is compiled with `--enable-libopenh264`). The sample command selects `libx264` only for development environments that provide it; that development binary is not a distributable build. Add `--ffmpeg C:\\path\\to\\ffmpeg.exe` or `--font C:\\Windows\\Fonts\\arial.ttf` when they are not discoverable.
 
+For a test-only render without speech, explicitly use `--sfx-preview`; it is not a production output.
+
 Validate a plan file with the strict Core validator:
 
 ```bash
 ./build/vz-scene-validate plan.json
 ```
 
-Save a validated plan without rendering:
+Validate a plan without rendering:
 
 ```bash
 vz-shorts --title "عنوان" --desc "وصف" --style bold_quote --out plan.json --plan-only
@@ -88,15 +92,15 @@ Do not merge a milestone until its acceptance checks pass. See `docs/CHANGELOG.m
 - `desktop/`: Windows Qt Widgets shell (later M2).
 - `mobile/`: Android Compose + JNI shell (later M4).
 - `styles/`: data-only style packs; adding a style must not require a new core renderer.
-- `tools/`: schema validation, dataset curation, training, evaluation, and pack-building utilities.
+- `tools/`: schema validation, deterministic eval harness, offline SILMA adapter, dataset curation, training, and pack-building utilities.
 - `cloudflare/`: optional Worker/D1/R2 scaffolding; no active credentials or production deployment.
 - `docs/`: architecture and product contracts.
 - `assets/`: placeholder directories for licensed fonts/icons and model download metadata; model weights are never committed.
 - `local_memory/` and `dataset.jsonl`: runtime-generated user data only; excluded from Git and never uploaded without explicit consent.
 
-## Important limitations
+## Release gates still open
 
-The current M0 CLI uses the deterministic planner and procedural SFX only. It does not yet synthesize Arabic speech, invoke Qwen, ship model weights, issue licenses, or provide the full Desktop/Android user interface. A local MP4 demo proves the first rendering path only; it is not an M6 release.
-
-
-**Optional My Voice — 100% local, with consent.** User voice profiles are opt-in and Off by default; recording, profile creation, synthesis, and deletion are designed to remain on-device. No voice cloning is available in the current M0 build; see `docs/VOICE_CLONING.md` for the implementation contract and release gates.
+- The ten-style visual/render acceptance set is implemented and tested with procedural SFX-only previews. GitHub Actions workflow `.github/workflows/styles-acceptance.yml` runs the ten-style matrix and uploads one artifact per style. Those preview MP4s are not evidence of Arabic TTS output.
+- The SILMA adapter and exact scene timing alignment are implemented, but end-to-end synthesis was not run here because the SILMA package/weights and a rights-cleared local reference voice were not installed. A licensed local reference recording and its transcript are required; no sample audio is bundled.
+- Local Qwen inference, a finished Windows Qt desktop application, Android UI/JNI integration, signed commercial model packages and production installer/APK remain separate milestones. Qt development packages were not present in this Linux test environment, so the Qt adapter was not compiled here.
+- Optional My Voice remains consent-gated and is not represented as a finished end-user recording/profile manager. See `docs/VOICE_CLONING.md` for its implementation contract and release gates.

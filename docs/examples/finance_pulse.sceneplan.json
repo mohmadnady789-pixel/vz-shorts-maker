@@ -1,0 +1,47 @@
+{
+  "schema_version": "3.1",
+  "style_id": "finance_pulse",
+  "scenes": [
+    {
+      "type": "hook",
+      "text": "ما الذي يحرك السوق؟",
+      "emphasis": [],
+      "anim": "pop",
+      "caption": "ما الذي يحرك السوق؟",
+      "illustration_id": "currency_coin"
+    },
+    {
+      "type": "card",
+      "text": "العرض والطلب والسيولة تؤثر في حركة السعر.",
+      "emphasis": [],
+      "anim": "slideUp",
+      "caption": "العرض والطلب والسيولة تؤثر في حركة السعر.",
+      "illustration_id": "chart_candlestick",
+      "callout": "معلومة توضيحية",
+      "stat": {
+        "value": "01",
+        "label": "خطوة"
+      }
+    },
+    {
+      "type": "highlight",
+      "text": "راقب الاتجاه والحجم ولا تعتمد على رقم واحد.",
+      "emphasis": [],
+      "anim": "scalePulse",
+      "caption": "راقب الاتجاه والحجم ولا تعتمد على رقم واحد.",
+      "illustration_id": "up_arrow_trend",
+      "stat": {
+        "value": 92.5,
+        "label": "مثال توضيحي"
+      }
+    },
+    {
+      "type": "cta",
+      "text": "تابع نبض السوق يومياً.",
+      "emphasis": [],
+      "anim": "pulse",
+      "caption": "تابع نبض السوق يومياً.",
+      "illustration_id": "wallet_icon"
+    }
+  ]
+}

@@ -1,31 +1,30 @@
-# TTS and local voice profile license register
+# SILMA TTS v1 and local voice reference — license register
 
-**Status: no engine or checkpoint is approved for distribution yet.** The table records candidates only. Do not infer checkpoint or voice rights from the engine's repository license.
+## Engine and model weights
 
-| Candidate | Engine license to verify | Checkpoint / Arabic / commercial gate | Status |
-|---|---|---|---|
-| SILMA TTS | Verify exact pinned repository revision; project materials indicate Apache-2.0 model weights and MIT code, but confirm the exact artifacts. | Verify Arabic voice path, checkpoint identity/hash, reference audio rights, and model card terms. | Preferred candidate; not approved/bundled |
-| CosyVoice / CosyVoice 2 | Verify exact version and Apache-2.0 license at pinned revision. | Verify each model checkpoint and Arabic quality/rights independently. | Candidate only |
-| OpenVoice V2 | Verify exact V2 revision and MIT license. | Verify checkpoint terms and Arabic output quality. | Candidate only |
-| Chatterbox | Verify exact code revision and MIT terms. | Use only if the exact checkpoint has approved terms and Arabic is demonstrated. | Candidate only |
-| Habibi-TTS | Per-checkpoint verification required. | Apache-2.0 checkpoint only; record exact file and hash. | Candidate only |
+| Component | Upstream status | VZID release treatment |
+|---|---|---|
+| SILMA TTS v1 source code | MIT, as stated by the upstream repository | Pin exact commit/release; retain MIT notice and third-party notices |
+| SILMA TTS v1 model weights | Apache-2.0, as stated by the upstream repository | Pin exact model files and SHA-256; include Apache-2.0 text and notices |
+| Default reference audio in upstream examples | Explicitly demo-only / non-commercial | Prohibited in commercial VZID output |
+| Commercial SILMA reference voice sample | Upstream README permits reference-only use for commercial SILMA v1 use cases; all other uses prohibited | Not bundled. Verify current terms and retain the exact source notice if selected |
+| User-owned / licensed speaker reference | Rights depend on speaker and recording authorization | Require explicit documented consent and a verified license/right of use; local-only processing |
 
-## Required evidence for each approved artifact
+Upstream references:
+- https://github.com/SILMA-AI/silma-tts
+- https://huggingface.co/silma-ai/silma-tts
+- https://pypi.org/project/silma-tts/
 
-Before inclusion, add one row per exact engine and checkpoint with:
-- Project/repository URL and immutable commit or release tag.
-- Engine version and checkpoint filename.
-- SHA-256 of the exact downloaded checkpoint.
-- Exact license identifier and a checked-in copy of the license text.
-- Model card/source URL and training-data / voice provenance.
-- Commercial use and redistribution permission, attribution requirements, and any restrictions.
-- Arabic evaluation result and tested runtime/hardware.
-- Date and reviewer of the licensing decision.
+The upstream Python API uses `SilmaTTS().infer(ref_file, ref_text, gen_text, file_wave, seed, speed)`. SILMA v1 is therefore reference-audio-conditioned; it does not provide a generic unconditioned speaker alias named `ar_msa_default`. In VZ StylePacks, `ar_msa_default` is a configured profile alias whose reference file must be installed locally and licensed. It is not a bundled or silently substituted voice.
 
-## Prohibited candidates
+## Offline and asset policy
 
-- XTTS v2 under CPML.
-- F5-TTS checkpoints carrying CC-BY-NC or other non-commercial restrictions.
-- Any checkpoint, voice, sample, or dataset with missing/unclear provenance or license.
+- `tools/tts/silma_local.py` requires a local reference WAV/FLAC/OGG and local model installation/cache.
+- Hugging Face offline environment flags are forced, and Python socket connection methods are blocked before loading SILMA.
+- No image, voice sample, music, or SFX file is bundled by the StylePack amendment.
+- The renderer synthesizes whoosh/click from filtered noise and uses procedural vector illustrations.
+- The normal render command fails if speech audio is not supplied; `--sfx-preview` is a test-only exception clearly marked in MP4 metadata.
 
-No exact artifact has yet been pinned, downloaded, tested, or approved in this repository. Consequently this file is a release gate, not evidence of implementation or legal clearance.
+## Release checklist
+
+Before commercial release, pin the exact SILMA package version, repository commit, weights and their SHA-256 values; include MIT and Apache notices; verify every dependency; secure a commercial/consented reference voice; record the transcript, speaker authorization, voice file hash and reviewer; test Arabic pronunciation and loudness on supported Windows hardware; and keep all inference local. This document is a review record, not a blanket approval of every voice file or future SILMA release.

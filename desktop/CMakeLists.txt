@@ -1,6 +1,6 @@
 set(CMAKE_AUTOMOC ON)
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets REQUIRED)
-add_executable(vz-shorts-desktop src/main.cpp src/main_window.cpp src/main_window.hpp)
+add_executable(vz-shorts-desktop src/main.cpp src/main_window.cpp src/main_window.hpp src/illustrations_qt.cpp)
 target_link_libraries(vz-shorts-desktop PRIVATE vz_core Qt${QT_VERSION_MAJOR}::Widgets)
 target_compile_features(vz-shorts-desktop PRIVATE cxx_std_17)

@@ -1,0 +1,47 @@
+{
+  "schema_version": "3.1",
+  "style_id": "islamic_reminder",
+  "scenes": [
+    {
+      "type": "hook",
+      "text": "هل تذكرت أثر الكلمة الطيبة؟",
+      "emphasis": [],
+      "anim": "pop",
+      "caption": "هل تذكرت أثر الكلمة الطيبة؟",
+      "illustration_id": "mosque_silhouette"
+    },
+    {
+      "type": "card",
+      "text": "الكلمة الطيبة صدقة وتترك أثراً طيباً.",
+      "emphasis": [],
+      "anim": "slideUp",
+      "caption": "الكلمة الطيبة صدقة وتترك أثراً طيباً.",
+      "illustration_id": "crescent_moon",
+      "callout": "معلومة توضيحية",
+      "stat": {
+        "value": "01",
+        "label": "خطوة"
+      }
+    },
+    {
+      "type": "highlight",
+      "text": "اجعل ذكرك لله حاضراً في يومك.",
+      "emphasis": [],
+      "anim": "scalePulse",
+      "caption": "اجعل ذكرك لله حاضراً في يومك.",
+      "illustration_id": "prayer_beads",
+      "stat": {
+        "value": 92.5,
+        "label": "مثال توضيحي"
+      }
+    },
+    {
+      "type": "cta",
+      "text": "شارك التذكير مع من تحب.",
+      "emphasis": [],
+      "anim": "pulse",
+      "caption": "شارك التذكير مع من تحب.",
+      "illustration_id": "open_book_icon"
+    }
+  ]
+}

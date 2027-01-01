@@ -1,0 +1,86 @@
+{
+  "id": "islamic_reminder",
+  "name": "تذكير إسلامي",
+  "version": 1,
+  "ratio": "9:16",
+  "fps": 30,
+  "duration_target_sec": [
+    15,
+    35
+  ],
+  "theme": {
+    "bg": "#0A0F1E",
+    "bg_alt": "#1B2540",
+    "text": "#F5F5F0",
+    "accent": "#D4AF37",
+    "highlight": "#22C55E",
+    "danger": "#DC2626",
+    "font_family": "Amiri-Bold"
+  },
+  "layout": {
+    "safe_margin_px": 80,
+    "title_size_px": 96,
+    "body_size_px": 52,
+    "text_align": "center",
+    "caption_box": {
+      "enabled": true,
+      "position": "bottom",
+      "bg": "#000000CC",
+      "text": "#FFFFFF",
+      "font_size_px": 40,
+      "padding_px": 18
+    }
+  },
+  "rules": {
+    "hook_type": "question",
+    "hook_max_words": 8,
+    "card_max_words": 10,
+    "cards_count": [
+      2,
+      4
+    ],
+    "min_scenes": 3,
+    "max_scenes": 6,
+    "cta_text_default": "شارك الفيديو — قد يكون سبب هداية",
+    "emphasis_on": [
+      "quoted",
+      "divine_names",
+      "arabic_keywords"
+    ]
+  },
+  "audio": {
+    "mode": "voice_with_sfx",
+    "sfx_allowed": [
+      "whoosh",
+      "click"
+    ],
+    "sfx_tonal": false,
+    "gap_between_scenes_ms": 400,
+    "tts_engine": "silma",
+    "tts_voice": "ar_msa_default",
+    "tts_speed": 0.95,
+    "loudness": {
+      "target_lufs": -14,
+      "true_peak_db": -1
+    }
+  },
+  "assets_policy": {
+    "allow_still_images": false,
+    "allow_broll": false,
+    "allow_flat_shapes": true,
+    "allow_characters_no_features": true,
+    "allow_characters_with_features": false,
+    "allow_music": false,
+    "allow_sfx_nontonal": true,
+    "allow_sfx_tonal": false,
+    "allow_external_assets": false,
+    "allow_procedural_only": true
+  },
+  "scene_types": [
+    "hook",
+    "card",
+    "highlight",
+    "cta"
+  ],
+  "renderer": "islamic_reminder_v1"
+}

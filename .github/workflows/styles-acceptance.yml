@@ -1,0 +1,86 @@
+name: VZ Shorts Maker — 10 Style Acceptance
+
+on:
+  push:
+    branches: ["feature/m1-styles-all-10"]
+  pull_request:
+    branches: ["develop"]
+
+permissions:
+  contents: read
+
+env:
+  GIT_DEFAULT_HASH: sha256
+
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python test dependencies
+        run: python -m pip install --disable-pip-version-check numpy soundfile
+      - name: Configure and build
+        run: cmake -S . -B build-styles -DCMAKE_BUILD_TYPE=Release
+      - name: Compile
+        run: cmake --build build-styles --config Release --parallel 2
+      - name: Core and policy tests
+        run: ctest --test-dir build-styles -C Release --output-on-failure
+      - name: My Voice metadata tests
+        run: python tests/test_voice_profile_validator.py
+      - name: Compile Python modules
+        run: python -m py_compile tools/tts/silma_local.py tests/*.py tools/eval_harness/*.py
+
+  style-acceptance:
+    needs: core
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install renderer build tools and Arabic fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ fonts-noto-core fonts-hosny-amiri
+          bash scripts/ci/install-ffmpeg-openh264.sh
+      - name: Install Python test dependencies
+        run: python -m pip install --disable-pip-version-check numpy soundfile
+      - name: Build renderer
+        run: |
+          cmake -S . -B build-styles -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-styles --config Release --parallel 2
+      - name: Verify production H.264 encoder
+        run: ./build-styles/vz-shorts --verify-encoder --vcodec libopenh264
+      - name: Package clean source archive
+        run: |
+          mkdir -p acceptance_artifacts
+          git archive --format=zip --prefix=VZ-Shorts-Maker-M1.5/ HEAD -o acceptance_artifacts/VZ-Shorts-Maker-M1.5-Source.zip
+      - name: Render and verify all ten styles
+        run: python tests/styles_acceptance.py acceptance_artifacts
+      - name: Render deterministic repeats and compare decoded streams
+        run: |
+          set -euo pipefail
+          for style in neon_bento bold_quote real_estate_fast explainer_doc dark_ui_infographic islamic_reminder news_alert tech_breakdown finance_pulse learn_steps; do
+            python tests/render_repeat.py "$style"
+            python tests/record_determinism.py "$style" "acceptance_artifacts/repeats/$style.mp4"
+          done
+      - name: Upload all ten style artifacts and measurements
+        uses: actions/upload-artifact@v4
+        with:
+          name: vz-shorts-maker-10-style-acceptance
+          path: |
+            acceptance_artifacts/VZ-Shorts-Maker-M1.5-Source.zip
+            acceptance_artifacts/*.mp4
+            acceptance_artifacts/repeats/*.mp4
+            acceptance_artifacts/styles-acceptance-results.json
+          if-no-files-found: error
+          retention-days: 30

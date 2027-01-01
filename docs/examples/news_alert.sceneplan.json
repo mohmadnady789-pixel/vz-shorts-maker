@@ -1,0 +1,47 @@
+{
+  "schema_version": "3.1",
+  "style_id": "news_alert",
+  "scenes": [
+    {
+      "type": "hook",
+      "text": "خبر عاجل: تطور جديد اليوم",
+      "emphasis": [],
+      "anim": "pop",
+      "caption": "خبر عاجل: تطور جديد اليوم",
+      "illustration_id": "breaking_bar"
+    },
+    {
+      "type": "card",
+      "text": "أعلنت الجهات المختصة عن تحديث مهم.",
+      "emphasis": [],
+      "anim": "slideUp",
+      "caption": "أعلنت الجهات المختصة عن تحديث مهم.",
+      "illustration_id": "location_pin",
+      "callout": "معلومة توضيحية",
+      "stat": {
+        "value": "01",
+        "label": "خطوة"
+      }
+    },
+    {
+      "type": "highlight",
+      "text": "التفاصيل الرسمية ستوضح الصورة كاملة.",
+      "emphasis": [],
+      "anim": "scalePulse",
+      "caption": "التفاصيل الرسمية ستوضح الصورة كاملة.",
+      "illustration_id": "clock_icon",
+      "stat": {
+        "value": 92.5,
+        "label": "مثال توضيحي"
+      }
+    },
+    {
+      "type": "cta",
+      "text": "تابع المصادر الموثوقة للمستجدات.",
+      "emphasis": [],
+      "anim": "pulse",
+      "caption": "تابع المصادر الموثوقة للمستجدات.",
+      "illustration_id": "broadcast_antenna"
+    }
+  ]
+}

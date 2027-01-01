@@ -1,0 +1,47 @@
+{
+  "schema_version": "3.1",
+  "style_id": "tech_breakdown",
+  "scenes": [
+    {
+      "type": "hook",
+      "text": "كيف تعمل البطارية؟",
+      "emphasis": [],
+      "anim": "pop",
+      "caption": "كيف تعمل البطارية؟",
+      "illustration_id": "chip_cpu"
+    },
+    {
+      "type": "card",
+      "text": "تخزن الخلايا الطاقة في تفاعلات كيميائية.",
+      "emphasis": [],
+      "anim": "slideUp",
+      "caption": "تخزن الخلايا الطاقة في تفاعلات كيميائية.",
+      "illustration_id": "battery_meter",
+      "callout": "معلومة توضيحية",
+      "stat": {
+        "value": "01",
+        "label": "خطوة"
+      }
+    },
+    {
+      "type": "highlight",
+      "text": "كفاءة التحويل ودرجة الحرارة تؤثران في الأداء.",
+      "emphasis": [],
+      "anim": "scalePulse",
+      "caption": "كفاءة التحويل ودرجة الحرارة تؤثران في الأداء.",
+      "illustration_id": "spec_table_visual",
+      "stat": {
+        "value": 92.5,
+        "label": "مثال توضيحي"
+      }
+    },
+    {
+      "type": "cta",
+      "text": "تابع للمزيد من الشروحات التقنية.",
+      "emphasis": [],
+      "anim": "pulse",
+      "caption": "تابع للمزيد من الشروحات التقنية.",
+      "illustration_id": "cable_connector"
+    }
+  ]
+}

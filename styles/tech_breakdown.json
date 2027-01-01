@@ -1,0 +1,88 @@
+{
+  "id": "tech_breakdown",
+  "name": "تفكيك تقني",
+  "version": 1,
+  "ratio": "9:16",
+  "fps": 30,
+  "duration_target_sec": [
+    20,
+    45
+  ],
+  "theme": {
+    "bg": "#0A0E1A",
+    "bg_alt": "#1E293B",
+    "text": "#E2E8F0",
+    "accent": "#38BDF8",
+    "highlight": "#A78BFA",
+    "danger": "#F87171",
+    "font_family": "Cairo-Black"
+  },
+  "layout": {
+    "safe_margin_px": 72,
+    "title_size_px": 100,
+    "body_size_px": 54,
+    "text_align": "right",
+    "caption_box": {
+      "enabled": true,
+      "position": "bottom",
+      "bg": "#000000CC",
+      "text": "#FFFFFF",
+      "font_size_px": 40,
+      "padding_px": 18
+    }
+  },
+  "rules": {
+    "hook_type": "question_or_statement",
+    "hook_max_words": 8,
+    "card_max_words": 12,
+    "cards_count": [
+      2,
+      4
+    ],
+    "min_scenes": 4,
+    "max_scenes": 10,
+    "cta_text_default": "تابع للمزيد من التقارير",
+    "emphasis_on": [
+      "numbers",
+      "specs",
+      "units",
+      "percentages",
+      "quoted"
+    ]
+  },
+  "audio": {
+    "mode": "voice_with_sfx",
+    "sfx_allowed": [
+      "whoosh",
+      "click"
+    ],
+    "sfx_tonal": false,
+    "gap_between_scenes_ms": 300,
+    "tts_engine": "silma",
+    "tts_voice": "ar_msa_default",
+    "tts_speed": 1.05,
+    "loudness": {
+      "target_lufs": -14,
+      "true_peak_db": -1
+    }
+  },
+  "assets_policy": {
+    "allow_still_images": false,
+    "allow_broll": false,
+    "allow_flat_shapes": true,
+    "allow_characters_no_features": true,
+    "allow_characters_with_features": false,
+    "allow_music": false,
+    "allow_sfx_nontonal": true,
+    "allow_sfx_tonal": false,
+    "allow_external_assets": false,
+    "allow_procedural_only": true
+  },
+  "scene_types": [
+    "hook",
+    "card",
+    "highlight",
+    "cta"
+  ],
+  "renderer": "tech_breakdown_v1"
+}

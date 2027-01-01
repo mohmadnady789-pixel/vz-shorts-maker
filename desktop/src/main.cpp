@@ -3,15 +3,65 @@
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QProcess>
+#include <QStandardPaths>
 #include <QTextStream>
+
 int main(int argc,char **argv){
  if(argc>1&&QString::fromLocal8Bit(argv[1])=="--self-test")return 0;
  if(argc>1&&QString::fromLocal8Bit(argv[1])=="--verify-install"){
-  QString ff=QFileInfo(QString::fromLocal8Bit(argv[0])).absolutePath()+"/ffmpeg/bin/ffmpeg.exe";if(!QFileInfo::exists(ff))ff="ffmpeg";
-  QProcess p;p.start(ff,{"-hide_banner","-encoders"});if(!p.waitForStarted(5000)||!p.waitForFinished(15000)||p.exitCode()!=0)return 10;
-  if(!p.readAllStandardOutput().contains("libopenh264"))return 11;
-  QProcess f;f.start(ff,{"-hide_banner","-filters"});if(!f.waitForStarted(5000)||!f.waitForFinished(15000)||!f.readAllStandardOutput().contains("drawtext"))return 12;
-  QTextStream(stdout)<<"Install verification: PASS\n";return 0;
+  const QString appDir=QFileInfo(QString::fromLocal8Bit(argv[0])).absolutePath();
+  QString ff=appDir+"/ffmpeg/bin/ffmpeg.exe";
+  if(!QFileInfo::exists(ff))ff=QStandardPaths::findExecutable("ffmpeg");
+  QTextStream err(stderr);
+  if(ff.isEmpty()||!QFileInfo::exists(ff)){
+   err<<"Install verification failed: bundled FFmpeg is missing. Expected: "<<appDir<<"/ffmpeg/bin/ffmpeg.exe\n";
+   return 10;
+  }
+  auto runFfmpeg=[&](const QStringList &args,QByteArray *output,const QString &check)->bool{
+   QProcess p;
+   p.setProgram(ff);
+   p.setArguments(args);
+   p.setWorkingDirectory(QFileInfo(ff).absolutePath());
+   p.start(QIODevice::ReadOnly);
+   if(!p.waitForStarted(10000)){
+    err<<"Install verification failed ("<<check<<"): could not start "<<ff<<" : "<<p.errorString()<<"\n";
+    return false;
+   }
+   if(!p.waitForFinished(30000)){
+    p.kill();
+    p.waitForFinished();
+    err<<"Install verification failed ("<<check<<"): FFmpeg timed out: "<<ff<<"\n";
+    return false;
+   }
+   const QByteArray stdoutData=p.readAllStandardOutput();
+   const QByteArray stderrData=p.readAllStandardError();
+   if(output)*output=stdoutData+"\n"+stderrData;
+   if(p.exitStatus()!=QProcess::NormalExit||p.exitCode()!=0){
+    err<<"Install verification failed ("<<check<<"): FFmpeg exit "<<p.exitCode()
+       <<", status "<<(p.exitStatus()==QProcess::NormalExit?"normal":"crashed")
+       <<", process error "<<p.errorString()<<"\n"
+       <<"FFmpeg output:\n"<<stdoutData<<"\n"<<stderrData<<"\n";
+    return false;
+   }
+   return true;
+  };
+  QByteArray encoders;
+  if(!runFfmpeg({"-hide_banner","-encoders"},&encoders,"encoders"))return 10;
+  if(!encoders.contains("libopenh264")){
+   err<<"Install verification failed: libopenh264 encoder is missing. FFmpeg encoder output:\n"<<encoders<<"\n";
+   return 11;
+  }
+  QByteArray filters;
+  if(!runFfmpeg({"-hide_banner","-filters"},&filters,"filters"))return 10;
+  if(!filters.contains("drawtext")){
+   err<<"Install verification failed: drawtext filter is missing. FFmpeg filter output:\n"<<filters<<"\n";
+   return 12;
+  }
+  QTextStream(stdout)<<"Install verification: PASS\n";
+  return 0;
  }
- QApplication app(argc,argv);QCoreApplication::setOrganizationName("VZID");QCoreApplication::setApplicationName("VZ Shorts Maker");VZ::MainWindow w;w.show();return app.exec();
+ QApplication app(argc,argv);
+ QCoreApplication::setOrganizationName("VZID");
+ QCoreApplication::setApplicationName("VZ Shorts Maker");
+ VZ::MainWindow w;w.show();return app.exec();
 }

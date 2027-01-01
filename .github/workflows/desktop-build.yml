@@ -91,8 +91,8 @@ jobs:
           & "$env:RUNNER_TEMP\deploy\vz-shorts.exe" --verify-install
       - name: CPack ZIP and NSIS
         run: |
-          cpack --config build\desktop\CPackConfig.cmake -G ZIP -C Release
-          cpack --config build\desktop\CPackConfig.cmake -G NSIS -C Release
+          cpack --config build\CPackConfig.cmake -G ZIP -C Release
+          cpack --config build\CPackConfig.cmake -G NSIS -C Release
       - name: Build branded Setup EXE
         shell: pwsh
         run: |

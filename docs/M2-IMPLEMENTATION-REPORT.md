@@ -7,7 +7,7 @@
 - RenderWorker uses QThread, deterministic ScenePlan fallback and the shared core renderer.
 - Result, settings and license/about screens; dark QSS resource.
 - Windows SAPI local Arabic voice path is included as a free option when an Arabic Windows speech pack is installed. No cloud voice API or automatic download.
-- My Voice remains explicitly gated: the profile validator and consent contract already exist, but a cloning inference engine, encrypted profile lifecycle and actual cloned speech are not shipped. The UI does not claim it works.
+- My Voice remains explicitly gated: the repository contains a strict metadata validator and a written consent/privacy contract only; there is no enrollment UI, encrypted profile store, inference engine or generated My Voice speech. The UI does not claim it works.
 - NSIS installer source includes proprietary and third-party license pages, shortcuts, registry, uninstaller and post-install --verify-install.
 - Windows CI workflow builds Qt 6.6.2, builds FFmpeg from source in an LGPL configuration with OpenH264, runs CTest, deploys Qt, produces CPack packages, Setup EXE, Portable ZIP, checksums and source ZIP. A draft release is configured for v* tags.
 

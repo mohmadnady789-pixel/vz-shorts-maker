@@ -57,13 +57,13 @@ jobs:
           cp /mingw64/bin/ffmpeg.exe /mingw64/bin/ffprobe.exe $GITHUB_WORKSPACE/ffmpeg/bin/
           cp /c/ffmpeg-src/ffmpeg.tar.xz $GITHUB_WORKSPACE/ffmpeg/source/
           cp -r /c/ffmpeg-src/openh264 $GITHUB_WORKSPACE/ffmpeg/source/openh264-source
-          cp /c/ffmpeg-src/ffmpeg-6.1.1/COPYING.LGPLv2.1 /c/a/ffmpeg/
-          cp /c/ffmpeg-src/openh264/LICENSE /c/a/ffmpeg/OPENH264-LICENSE.txt
-          cp LICENSES/FFMPEG-LGPL-NOTICE.md LICENSES/OPENH264-NOTICE.md /c/a/ffmpeg/
+          cp /c/ffmpeg-src/ffmpeg-6.1.1/COPYING.LGPLv2.1 "$GITHUB_WORKSPACE/ffmpeg/"
+          cp /c/ffmpeg-src/openh264/LICENSE "$GITHUB_WORKSPACE/ffmpeg/OPENH264-LICENSE.txt"
+          cp LICENSES/FFMPEG-LGPL-NOTICE.md LICENSES/OPENH264-NOTICE.md "$GITHUB_WORKSPACE/ffmpeg/"
           /mingw64/bin/ffmpeg.exe -hide_banner -encoders | grep -q libopenh264
           /mingw64/bin/ffmpeg.exe -hide_banner -filters | grep -q drawtext
-          /mingw64/bin/ffmpeg.exe -hide_banner -buildconf > /c/a/ffmpeg/BUILD-CONFIG.txt
-          ! grep -q -- '--enable-gpl' /c/a/ffmpeg/BUILD-CONFIG.txt
+          /mingw64/bin/ffmpeg.exe -hide_banner -buildconf > "$GITHUB_WORKSPACE/ffmpeg/BUILD-CONFIG.txt"
+          ! grep -q -- '--enable-gpl' "$GITHUB_WORKSPACE/ffmpeg/BUILD-CONFIG.txt"
       - name: Configure Release
         run: cmake -S . -B build -A x64 -DCMAKE_PREFIX_PATH=C:\Qt\6.6.2\msvc2019_64 -DCMAKE_BUILD_TYPE=Release -DVZ_BUILD_QT_DESKTOP=ON -DVZ_BUILD_CLI=ON -DVZ_BUILD_TESTS=ON
       - name: Build Release

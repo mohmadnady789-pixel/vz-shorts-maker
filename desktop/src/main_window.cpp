@@ -8,13 +8,18 @@
 #include <QAction>
 #include <QCoreApplication>
 #include <QFile>
+#include <QFontDatabase>
+#include <QIcon>
+#include <QFont>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QToolBar>
 namespace VZ{MainWindow::MainWindow(QWidget*p):QMainWindow(p){
- setWindowTitle("VZ Shorts Maker");setMinimumSize(980,680);
+ setWindowTitle("VZ Shorts Maker");setMinimumSize(980,680);setWindowIcon(QIcon(":/vz/vz-mark.svg"));
+ const int fontId=QFontDatabase::addApplicationFont(":/vz/NotoSansArabic[wdth,wght].ttf");
+ if(fontId>=0){const auto families=QFontDatabase::applicationFontFamilies(fontId);if(!families.isEmpty())qApp->setFont(QFont(families.first()));}
  QFile qss(QCoreApplication::applicationDirPath()+"/resources/dark.qss");if(qss.open(QIODevice::ReadOnly))qApp->setStyleSheet(QString::fromUtf8(qss.readAll()));
  auto*bar=addToolBar("VZ");auto*a=bar->addAction("الأنماط");auto*s=bar->addAction("الإعدادات");auto*h=menuBar()->addMenu("مساعدة")->addAction("التراخيص");
  stack_=new QStackedWidget(this);gallery_=new StyleGallery(QCoreApplication::applicationDirPath()+"/styles",stack_);editor_=new EditorForm(QCoreApplication::applicationDirPath()+"/styles",stack_);result_=new ResultScreen(stack_);settings_=new SettingsPage(stack_);

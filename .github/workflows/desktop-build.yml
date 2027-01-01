@@ -83,7 +83,7 @@ jobs:
           Copy-Item ffmpeg "$env:RUNNER_TEMP\deploy\ffmpeg" -Recurse
           Copy-Item LICENSE "$env:RUNNER_TEMP\deploy\"
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\deploy\resources","$env:RUNNER_TEMP\deploy\licenses" | Out-Null
-          Copy-Item desktop\resources\dark.qss "$env:RUNNER_TEMP\deploy\resources\"
+          Copy-Item desktop\resources\* "$env:RUNNER_TEMP\deploy\resources\" -Force
           Copy-Item LICENSES\*.md "$env:RUNNER_TEMP\deploy\licenses\"
           Copy-Item LICENSES\THIRD_PARTY_NOTICES.txt "$env:RUNNER_TEMP\deploy\licenses\"
       - name: Verify staged app

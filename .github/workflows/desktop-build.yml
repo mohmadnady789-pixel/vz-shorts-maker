@@ -53,10 +53,10 @@ jobs:
           tar -xf ffmpeg.tar.xz && cd ffmpeg-6.1.1
           PKG_CONFIG_PATH=/mingw64/lib/pkgconfig ./configure --prefix=/mingw64 --arch=x86_64 --target-os=mingw32 --enable-static --disable-shared --disable-gpl --disable-nonfree --disable-autodetect --enable-libopenh264 --enable-libfreetype --enable-libfontconfig --enable-libfribidi --enable-libharfbuzz --disable-debug --disable-doc --disable-ffplay --disable-libx264 --disable-libx265 --pkg-config-flags=--static --extra-ldflags=-static
           make -j2 && make install
-          mkdir -p /c/a/ffmpeg/bin /c/a/ffmpeg/source
-          cp /mingw64/bin/ffmpeg.exe /mingw64/bin/ffprobe.exe /c/a/ffmpeg/bin/
-          cp /c/ffmpeg-src/ffmpeg.tar.xz /c/a/ffmpeg/source/
-          cp -r /c/ffmpeg-src/openh264 /c/a/ffmpeg/source/openh264-source
+          mkdir -p "$GITHUB_WORKSPACE/ffmpeg/bin" "$GITHUB_WORKSPACE/ffmpeg/source"
+          cp /mingw64/bin/ffmpeg.exe /mingw64/bin/ffprobe.exe $GITHUB_WORKSPACE/ffmpeg/bin/
+          cp /c/ffmpeg-src/ffmpeg.tar.xz $GITHUB_WORKSPACE/ffmpeg/source/
+          cp -r /c/ffmpeg-src/openh264 $GITHUB_WORKSPACE/ffmpeg/source/openh264-source
           cp /c/ffmpeg-src/ffmpeg-6.1.1/COPYING.LGPLv2.1 /c/a/ffmpeg/
           cp /c/ffmpeg-src/openh264/LICENSE /c/a/ffmpeg/OPENH264-LICENSE.txt
           cp LICENSES/FFMPEG-LGPL-NOTICE.md LICENSES/OPENH264-NOTICE.md /c/a/ffmpeg/
@@ -85,7 +85,8 @@ jobs:
           Copy-Item LICENSES\*.md "$env:RUNNER_TEMP\deploy\licenses\"
           Copy-Item LICENSES\THIRD_PARTY_NOTICES.txt "$env:RUNNER_TEMP\deploy\licenses\"
       - name: Verify staged app
-        run: "& '$env:RUNNER_TEMP\deploy\vz-shorts.exe' --verify-install"
+        run: |
+          & "$env:RUNNER_TEMP\deploy\vz-shorts.exe" --verify-install
       - name: CPack ZIP and NSIS
         run: |
           cpack --config build\desktop\CPackConfig.cmake -G ZIP -C Release

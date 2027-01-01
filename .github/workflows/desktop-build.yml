@@ -25,7 +25,7 @@ jobs:
       - name: Install Qt 6.6.2 MSVC 2019 64-bit
         shell: pwsh
         run: |
-          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 -m qtmultimedia
+          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 -m qtmultimedia qtsvg
           "C:\Qt\6.6.2\msvc2019_64\bin" | Out-File -Append $env:GITHUB_PATH
       - name: Install NSIS and 7-Zip
         run: choco install nsis 7zip -y --no-progress

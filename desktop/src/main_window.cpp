@@ -17,7 +17,7 @@
 #include <QStatusBar>
 #include <QToolBar>
 namespace VZ{MainWindow::MainWindow(QWidget*p):QMainWindow(p){
- setWindowTitle("VZ Shorts Maker");setMinimumSize(980,680);setWindowIcon(QIcon(":/vz/vz-mark.svg"));
+ setWindowTitle("VZ Shorts Maker");setMinimumSize(980,680);setWindowIcon(QIcon(":/vz/vz-mark.png"));
  const int fontId=QFontDatabase::addApplicationFont(":/vz/NotoSansArabic[wdth,wght].ttf");
  if(fontId>=0){const auto families=QFontDatabase::applicationFontFamilies(fontId);if(!families.isEmpty())qApp->setFont(QFont(families.first()));}
  QFile qss(QCoreApplication::applicationDirPath()+"/resources/dark.qss");if(qss.open(QIODevice::ReadOnly))qApp->setStyleSheet(QString::fromUtf8(qss.readAll()));

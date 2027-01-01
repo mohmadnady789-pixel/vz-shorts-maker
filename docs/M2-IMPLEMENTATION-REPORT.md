@@ -21,7 +21,7 @@
 - Bundles Noto Sans Arabic variable font under SIL OFL 1.1 and an original VZ SVG application mark; native Qt controls provide the remaining UI icons.
 
 ## CI requirements
-- Windows runner with Visual Studio 2022, Python 3.11, Qt 6.6.2 MSVC 2019 64-bit (qtmultimedia module), MSYS2 MINGW64, FFmpeg 6.1.1 source, OpenH264 2.4.1 source, NSIS and 7-Zip.
+- Windows runner with Visual Studio 2022, Python 3.11, Qt 6.6.2 MSVC 2019 64-bit (qtmultimedia module), MSYS2 UCRT64, FFmpeg 6.1.1 source, OpenH264 2.4.1 source, NSIS and 7-Zip.
 - FFmpeg configure must remain LGPL-only, with --enable-libopenh264, drawtext dependencies, no GPL/nonfree options and no libx264.
 - CI must pass CMake configure/build, CTest, app --verify-install, installer creation and artifact upload.
 

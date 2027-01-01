@@ -25,7 +25,7 @@ jobs:
       - name: Install Qt 6.6.2 MSVC 2019 64-bit
         shell: pwsh
         run: |
-          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 -m qtmultimedia qtsvg
+          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 -m qtmultimedia
           "C:\Qt\6.6.2\msvc2019_64\bin" | Out-File -Append $env:GITHUB_PATH
       - name: Install NSIS and 7-Zip
         run: choco install nsis 7zip -y --no-progress
@@ -85,7 +85,7 @@ jobs:
         run: |
           $exe = Resolve-Path "build\desktop\Release\vz-shorts.exe"
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\deploy" | Out-Null
-          windeployqt --release --svg --compiler-runtime --dir "$env:RUNNER_TEMP\deploy" "$exe"
+          windeployqt --release --compiler-runtime --dir "$env:RUNNER_TEMP\deploy" "$exe"
           Copy-Item $exe "$env:RUNNER_TEMP\deploy\"
           Copy-Item styles "$env:RUNNER_TEMP\deploy\styles" -Recurse
           Copy-Item ffmpeg "$env:RUNNER_TEMP\deploy\ffmpeg" -Recurse

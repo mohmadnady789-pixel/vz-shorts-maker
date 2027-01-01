@@ -99,7 +99,7 @@ jobs:
           declare -A seen_runtime
           runtime_queue=("$WORKSPACE/ffmpeg/bin/ffmpeg.exe" "$WORKSPACE/ffmpeg/bin/ffprobe.exe")
           : > "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt"
-          while (("${#runtime_queue[@]}" > 0)); do
+          while [[ ${#runtime_queue[@]} -gt 0 ]]; do
             current="${runtime_queue[0]}"
             runtime_queue=("${runtime_queue[@]:1}")
             [[ -n "${seen_runtime[$current]:-}" ]] && continue
@@ -180,19 +180,19 @@ jobs:
       - name: Verify staged app and OpenH264 encoder
         shell: pwsh
         run: |
-          $deploy = "$env:RUNNER_TEMP\\deploy"
-          $app = Resolve-Path "$deploy\\vz-shorts.exe"
-          $ffmpeg = Resolve-Path "$deploy\\ffmpeg\\bin\\ffmpeg.exe"
-          if (-not (Test-Path "$deploy\\ffmpeg\\bin\\ffprobe.exe")) { throw "Staged ffprobe.exe is missing" }
+          $deploy = "$env:RUNNER_TEMP\deploy"
+          $app = Resolve-Path "$deploy\vz-shorts.exe"
+          $ffmpeg = Resolve-Path "$deploy\ffmpeg\bin\ffmpeg.exe"
+          if (-not (Test-Path "$deploy\ffmpeg\bin\ffprobe.exe")) { throw "Staged ffprobe.exe is missing" }
 
           # Prove the staged FFmpeg does not depend on MSYS2 being present in PATH.
-          $env:PATH = (($env:PATH -split ';' | Where-Object { $_ -notmatch '(?i)\\\\msys64\\\\(ucrt64|usr)\\\\bin' }) -join ';')
+          $env:PATH = (($env:PATH -split ';' | Where-Object { $_ -notmatch '(?i)\\msys64\\(ucrt64|usr)\\bin' }) -join ';')
           & $ffmpeg -hide_banner -version
           if ($LASTEXITCODE -ne 0) { throw "Staged FFmpeg could not start independently: exit $LASTEXITCODE" }
 
           & $app --verify-install
           if ($LASTEXITCODE -ne 0) { throw "Desktop install verification failed: exit $LASTEXITCODE" }
-          $cli = Resolve-Path "build\\Release\\vz-shorts-cli.exe"
+          $cli = Resolve-Path "build\Release\vz-shorts-cli.exe"
           & $cli --verify-encoder --ffmpeg "$ffmpeg"
           if ($LASTEXITCODE -ne 0) { throw "OpenH264 encoder smoke test failed: exit $LASTEXITCODE" }
       - name: CPack ZIP and NSIS

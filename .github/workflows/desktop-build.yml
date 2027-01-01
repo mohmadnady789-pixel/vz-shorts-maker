@@ -25,8 +25,25 @@ jobs:
       - name: Install Qt 6.6.2 MSVC 2019 64-bit
         shell: pwsh
         run: |
-          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 -m qtmultimedia
-          "C:\Qt\6.6.2\msvc2019_64\bin" | Out-File -Append $env:GITHUB_PATH
+          $qtRoot = "C:\Qt\6.6.2\msvc2019_64"
+          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 --outputdir C:\Qt -m qtmultimedia qtsvg
+          if ($LASTEXITCODE -ne 0) { throw "aqtinstall failed with exit code $LASTEXITCODE" }
+          $qtConfig = Join-Path $qtRoot "lib\cmake\Qt6\Qt6Config.cmake"
+          if (-not (Test-Path $qtConfig)) {
+            Write-Host "Qt6Config.cmake was not found at the expected prefix. Searching C:\Qt:"
+            Get-ChildItem "C:\Qt" -Recurse -Filter Qt6Config.cmake -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+            throw "Qt 6.6.2 installation did not produce $qtConfig"
+          }
+          $qt6Dir = Split-Path $qtConfig -Parent
+          "QT_ROOT_DIR=$qtRoot" | Out-File -Append $env:GITHUB_ENV -Encoding utf8
+          "CMAKE_PREFIX_PATH=$qtRoot" | Out-File -Append $env:GITHUB_ENV -Encoding utf8
+          "Qt6_DIR=$qt6Dir" | Out-File -Append $env:GITHUB_ENV -Encoding utf8
+          "$qtRoot\bin" | Out-File -Append $env:GITHUB_PATH -Encoding utf8
+          Write-Host "Qt root: $qtRoot"
+          Write-Host "Qt6_DIR: $qt6Dir"
+          Write-Host "Qt6Config.cmake: $qtConfig"
+          if (-not (Test-Path (Join-Path $qtRoot "lib\cmake\Qt6Multimedia\Qt6MultimediaConfig.cmake"))) { throw "Qt6 Multimedia CMake config is missing" }
+          if (-not (Test-Path (Join-Path $qtRoot "lib\cmake\Qt6Svg\Qt6SvgConfig.cmake"))) { throw "Qt6 Svg CMake config is missing" }
       - name: Install NSIS and 7-Zip
         run: choco install nsis 7zip -y --no-progress
       - name: Configure MSYS2 toolchain for LGPL FFmpeg and OpenH264
@@ -78,8 +95,23 @@ jobs:
           /ucrt64/bin/ffmpeg.exe -hide_banner -filters | grep -q drawtext
           /ucrt64/bin/ffmpeg.exe -hide_banner -buildconf > "$WORKSPACE/ffmpeg/BUILD-CONFIG.txt"
           ! grep -q -- '--enable-gpl' "$WORKSPACE/ffmpeg/BUILD-CONFIG.txt"
+      - name: Verify Qt6 CMake config
+        shell: pwsh
+        run: |
+          $qtRoot = $env:QT_ROOT_DIR
+          $qtConfig = Join-Path $env:Qt6_DIR "Qt6Config.cmake"
+          if (-not $qtRoot -or -not (Test-Path $qtConfig)) {
+            Write-Host "QT_ROOT_DIR=$qtRoot"
+            Write-Host "Qt6_DIR=$env:Qt6_DIR"
+            Get-ChildItem "C:\Qt" -Recurse -Filter Qt6Config.cmake -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+            throw "Qt6Config.cmake is missing before CMake configure"
+          }
+          Write-Host "Verified Qt6 config: $qtConfig"
+          Write-Host "CMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH"
       - name: Configure Release
-        run: cmake -S . -B build -A x64 -DCMAKE_PREFIX_PATH=C:\Qt\6.6.2\msvc2019_64 -DCMAKE_BUILD_TYPE=Release -DVZ_BUILD_QT_DESKTOP=ON -DVZ_BUILD_CLI=ON -DVZ_BUILD_TESTS=ON
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DQt6_DIR=$env:Qt6_DIR" -DCMAKE_BUILD_TYPE=Release -DVZ_BUILD_QT_DESKTOP=ON -DVZ_BUILD_CLI=ON -DVZ_BUILD_TESTS=ON
       - name: Build Release
         run: cmake --build build --config Release --parallel 2
       - name: CTest

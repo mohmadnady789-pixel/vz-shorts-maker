@@ -35,7 +35,7 @@ jobs:
           msystem: UCRT64
           update: true
           install: >-
-            base-devel git make nasm pkgconf
+            base-devel git make nasm mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-toolchain
             mingw-w64-ucrt-x86_64-freetype
             mingw-w64-ucrt-x86_64-fribidi
@@ -53,7 +53,15 @@ jobs:
           cd /c/ffmpeg-src
           curl -L --fail https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz -o ffmpeg.tar.xz
           tar -xf ffmpeg.tar.xz && cd ffmpeg-6.1.1
-          PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig ./configure --prefix=/ucrt64 --arch=x86_64 --target-os=mingw32 --enable-static --disable-shared --disable-gpl --disable-nonfree --disable-autodetect --enable-libopenh264 --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --disable-debug --disable-doc --disable-ffplay --disable-libx264 --disable-libx265 --pkg-config-flags=--static --extra-ldflags=-static
+          export PKG_CONFIG=/ucrt64/bin/pkg-config.exe
+          export PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig:/ucrt64/share/pkgconfig
+          export PKG_CONFIG_LIBDIR=/ucrt64/lib/pkgconfig:/ucrt64/share/pkgconfig
+          "$PKG_CONFIG" --modversion freetype2
+          "$PKG_CONFIG" --modversion fribidi
+          "$PKG_CONFIG" --modversion harfbuzz
+          "$PKG_CONFIG" --modversion openh264
+          "$PKG_CONFIG" --static --libs freetype2 fribidi harfbuzz openh264
+          ./configure --prefix=/ucrt64 --arch=x86_64 --target-os=mingw32 --enable-static --disable-shared --disable-gpl --disable-nonfree --disable-autodetect --enable-libopenh264 --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --disable-debug --disable-doc --disable-ffplay --disable-libx264 --disable-libx265 --pkg-config-flags=--static --extra-ldflags=-static
           make -j2 && make install
           mkdir -p "$WORKSPACE/ffmpeg/bin" "$WORKSPACE/ffmpeg/source"
           cp /ucrt64/bin/ffmpeg.exe /ucrt64/bin/ffprobe.exe "$WORKSPACE/ffmpeg/bin/"

@@ -116,7 +116,7 @@ jobs:
                 staged="$WORKSPACE/ffmpeg/bin/$dep"
                 if [[ ! -f "$staged" ]]; then
                   cp "$candidate" "$staged"
-                  printf '%s\\n' "$dep" >> "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt"
+                  echo "$dep" >> "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt"
                   runtime_queue+=("$staged")
                 fi
               elif [[ -f "/usr/bin/$dep" ]]; then

@@ -6,6 +6,7 @@
 #include "about_licenses.hpp"
 #include <QApplication>
 #include <QAction>
+#include <QCoreApplication>
 #include <QFile>
 #include <QMenuBar>
 #include <QMessageBox>

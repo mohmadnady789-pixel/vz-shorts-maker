@@ -14,7 +14,8 @@ RequestExecutionLevel highest
 !define MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_VALUENAME "InstallDir"
 !insertmacro MULTIUSER_INIT
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_LICENSE "..\..\LICENSE"
+!insertmacro MUI_PAGE_LICENSE "LICENSE"
+!insertmacro MUI_PAGE_LICENSE "LICENSES\THIRD_PARTY_NOTICES.txt"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -24,7 +25,7 @@ RequestExecutionLevel highest
 !insertmacro MUI_LANGUAGE "Arabic"
 Section "VZ Shorts Maker"
  SetOutPath "$INSTDIR"
- File /r "stage\*.*"
+ File /r "installer\windows\stage\*.*"
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  CreateDirectory "$SMPROGRAMS\VZ Shorts Maker"
  CreateShortcut "$SMPROGRAMS\VZ Shorts Maker\VZ Shorts Maker.lnk" "$INSTDIR\vz-shorts.exe"

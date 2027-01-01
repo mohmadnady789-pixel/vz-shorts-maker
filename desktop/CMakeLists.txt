@@ -1,17 +1,6 @@
 set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.6 REQUIRED COMPONENTS Widgets Network)
 
-# Generate meta-object code explicitly for every QObject class.
-# This avoids an empty automoc compilation unit on the Windows/MSVC CI generator.
-qt6_wrap_cpp(VZ_DESKTOP_MOC_SOURCES
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/main_window.hpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/style_gallery.hpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/editor_form.hpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/render_worker.hpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/result_screen.hpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/settings.hpp
-)
-
 add_executable(vz-shorts-desktop
   src/main.cpp
   src/main_window.cpp src/main_window.hpp
@@ -28,6 +17,19 @@ add_executable(vz-shorts-desktop
 set_target_properties(vz-shorts-desktop PROPERTIES OUTPUT_NAME "vz-shorts" AUTOMOC OFF)
 target_link_libraries(vz-shorts-desktop PRIVATE vz_core Qt6::Widgets Qt6::Network)
 target_compile_features(vz-shorts-desktop PRIVATE cxx_std_17)
+
+# Explicitly run moc for every QObject header, using the target's Qt include paths
+# and compile definitions. AUTOMOC is disabled for this target to avoid duplicates.
+qt6_wrap_cpp(VZ_DESKTOP_MOC_SOURCES
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/main_window.hpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/style_gallery.hpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/editor_form.hpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/render_worker.hpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/result_screen.hpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/settings.hpp
+  TARGET vz-shorts-desktop
+)
+target_sources(vz-shorts-desktop PRIVATE ${VZ_DESKTOP_MOC_SOURCES})
 if(MSVC)
  target_compile_options(vz-shorts-desktop PRIVATE /W4 /permissive- /utf-8)
 endif()

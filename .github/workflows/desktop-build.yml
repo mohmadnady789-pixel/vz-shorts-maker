@@ -26,7 +26,7 @@ jobs:
         shell: pwsh
         run: |
           $qtRoot = "C:\Qt\6.6.2\msvc2019_64"
-          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 --outputdir C:\Qt -m qtmultimedia qtsvg
+          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 --outputdir C:\Qt -m qtmultimedia
           if ($LASTEXITCODE -ne 0) { throw "aqtinstall failed with exit code $LASTEXITCODE" }
           $qtConfig = Join-Path $qtRoot "lib\cmake\Qt6\Qt6Config.cmake"
           if (-not (Test-Path $qtConfig)) {
@@ -43,7 +43,14 @@ jobs:
           Write-Host "Qt6_DIR: $qt6Dir"
           Write-Host "Qt6Config.cmake: $qtConfig"
           if (-not (Test-Path (Join-Path $qtRoot "lib\cmake\Qt6Multimedia\Qt6MultimediaConfig.cmake"))) { throw "Qt6 Multimedia CMake config is missing" }
-          if (-not (Test-Path (Join-Path $qtRoot "lib\cmake\Qt6Svg\Qt6SvgConfig.cmake"))) { throw "Qt6 Svg CMake config is missing" }
+          foreach ($component in @("Qt6Widgets", "Qt6Network")) {
+            $componentConfig = Join-Path $qtRoot "lib\cmake\$component\$component" 
+            $componentConfig += "Config.cmake"
+            if (-not (Test-Path $componentConfig)) { throw "Required Qt component config is missing: $componentConfig" }
+          }
+          $svgConfig = Join-Path $qtRoot "lib\cmake\Qt6Svg\Qt6SvgConfig.cmake"
+          if (Test-Path $svgConfig) { Write-Host "Qt SVG CMake config is available: $svgConfig" }
+          else { Write-Host "Qt SVG is not required by the current desktop target; windeployqt is run without --svg." }
       - name: Install NSIS and 7-Zip
         run: choco install nsis 7zip -y --no-progress
       - name: Configure MSYS2 toolchain for LGPL FFmpeg and OpenH264

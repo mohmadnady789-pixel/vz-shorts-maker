@@ -122,7 +122,7 @@ intptr_t spawn(const std::vector<std::string> &args, const std::atomic_bool *can
     }
 }
 #else
-intptr_t spawn(const std::vector<std::string> &args) {
+intptr_t spawn(const std::vector<std::string> &args, const std::atomic_bool *cancel_requested) {
     const pid_t pid = fork();
     if (pid < 0) return -1;
     if (pid == 0) {

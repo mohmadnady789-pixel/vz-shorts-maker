@@ -17,8 +17,11 @@
 - The Windows SAPI voice is only available if an Arabic Windows voice package is installed; it is not a bundled Arabic voice model.
 - Nabra-82M is an Apache-2.0-declared candidate for a separate optional model package. Its exact checkpoint/dependencies/voicepack and redistribution notices require a pinned compliance review before shipping; it is not integrated as a working runtime default in this source.
 - My Voice cloning runtime is not implemented; only the existing M1 consent/metadata foundation is present.
-- The current cancel control signals the worker and checks cancellation between major phases; the synchronous shared-core render operation is not yet forcibly interruptible while FFmpeg is running.
+- RenderWorker passes an atomic cancellation token into the shared core. FFmpeg is terminated during an active render, and the local PowerShell SAPI process is killed when cancellation is requested. The UI reports cancellation and removes partial output.
 - Bundles Noto Sans Arabic variable font under SIL OFL 1.1. The app mark is drawn programmatically with QPainter; no image/audio files are bundled.
+
+## Platform compatibility
+- Qt 6.6.2 desktop package is x86_64 and targets Windows 10 version 1809 or later and Windows 11. Windows 7/8 and 32-bit Windows are not supported by this Qt 6 desktop build; a separate Qt 5.15 legacy edition would be required for those systems.
 
 ## CI requirements
 - Windows runner with Visual Studio 2022, Python 3.11, Qt 6.6.2 MSVC 2019 64-bit (qtmultimedia module), MSYS2 UCRT64, FFmpeg 6.1.1 source, OpenH264 2.4.1 source, NSIS and 7-Zip.
@@ -31,7 +34,7 @@
 3. Generate a video using an installed Arabic SAPI voice.
 4. Test missing Arabic SAPI voice and confirm a clear actionable error.
 5. Import a locally recorded WAV and render.
-6. Cancel while planning, TTS and rendering; record the known render-cancellation limitation.
+6. Cancel while planning, SAPI TTS and active FFmpeg rendering; confirm the worker stops and partial MP4 output is removed.
 7. Verify 1080x1920, 30 FPS, voice plus procedural non-tonal SFX only.
 8. Confirm no music, external images, faces, runtime API calls or automatic model downloads.
 9. Run --verify-install and confirm FFmpeg, drawtext and libopenh264 checks.

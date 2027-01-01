@@ -1,6 +1,6 @@
 # Windows Desktop — M2
 
-Qt 6.6 Widgets shell shares the C++17 core. Qt Network is linked but no network manager, endpoint, telemetry or download is used. RenderWorker performs deterministic ScenePlan creation and shared-core MP4 rendering on QThread.
+Qt 6.6 Widgets shell shares the C++17 core. The M2 binary is x86_64 and requires Windows 10 1809 or later (or Windows 11); Qt 6.6 does not provide a supported Windows 7/8 or 32-bit target. Qt Network is linked but no network manager, endpoint, telemetry or download is used. RenderWorker performs deterministic ScenePlan creation and shared-core MP4 rendering on QThread. Cancellation is propagated to the FFmpeg child process and local SAPI PowerShell process.
 
 The free default voice uses Windows System.Speech/SAPI if an Arabic voice is already installed. It is local; the app never downloads voices. Availability depends on Windows language packs. WAV import is supported. Lite does not contain neural model weights.
 

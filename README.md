@@ -100,7 +100,7 @@ Do not merge a milestone until its acceptance checks pass. See `docs/CHANGELOG.m
 
 ## Windows Desktop (M2)
 
-Qt 6.6 Widgets desktop shell shares the C++17 core. Lite uses installed Windows Arabic SAPI voices locally or a user WAV; no neural weights are bundled. My Voice remains optional and gated until an approved checkpoint and secure local profile lifecycle pass release gates. See docs/desktop.md and docs/VOICE_DEFAULT.md.
+Qt 6.6 Widgets desktop shell shares the C++17 core (Windows 10 1809+ / Windows 11, x64). Lite uses installed Windows Arabic SAPI voices locally or a user WAV; no neural weights are bundled. My Voice remains optional and gated until an approved checkpoint and secure local profile lifecycle pass release gates. See docs/desktop.md and docs/VOICE_DEFAULT.md.
 
 ## Release gates still open
 

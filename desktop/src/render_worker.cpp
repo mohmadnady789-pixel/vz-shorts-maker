@@ -9,6 +9,8 @@
 #include <QProcess>
 #include <QTemporaryFile>
 #include <QUuid>
+#include <exception>
+#include <utility>
 namespace VZ{RenderWorker::RenderWorker(RenderRequest r,QObject*p):QThread(p),r_(std::move(r)){}void RenderWorker::cancel(){stop_=true;requestInterruption();}
 void RenderWorker::run(){try{
  vz::StylePack style;std::string error;if(!vz::loadStylePackFile((r_.stylesDir+"/"+r_.styleId+".json").toStdString(),&style,&error)){emit failed(QString::fromStdString(error));return;}

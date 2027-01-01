@@ -1,0 +1,1 @@
+Qt resources include the dark QSS theme, Noto Sans Arabic variable font and its SIL OFL 1.1 license. The VZ app mark is drawn programmatically with QPainter in main_window.cpp; no raster/vector image or audio asset is bundled.

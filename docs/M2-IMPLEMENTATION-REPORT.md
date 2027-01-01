@@ -18,7 +18,7 @@
 - Nabra-82M is an Apache-2.0-declared candidate for a separate optional model package. Its exact checkpoint/dependencies/voicepack and redistribution notices require a pinned compliance review before shipping; it is not integrated as a working runtime default in this source.
 - My Voice cloning runtime is not implemented; only the existing M1 consent/metadata foundation is present.
 - The current cancel control signals the worker and checks cancellation between major phases; the synchronous shared-core render operation is not yet forcibly interruptible while FFmpeg is running.
-- Bundles Noto Sans Arabic variable font under SIL OFL 1.1 and an original VZ SVG application mark; native Qt controls provide the remaining UI icons.
+- Bundles Noto Sans Arabic variable font under SIL OFL 1.1. The app mark is drawn programmatically with QPainter; no image/audio files are bundled.
 
 ## CI requirements
 - Windows runner with Visual Studio 2022, Python 3.11, Qt 6.6.2 MSVC 2019 64-bit (qtmultimedia module), MSYS2 UCRT64, FFmpeg 6.1.1 source, OpenH264 2.4.1 source, NSIS and 7-Zip.

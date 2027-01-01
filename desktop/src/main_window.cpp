@@ -10,6 +10,10 @@
 #include <QFile>
 #include <QFontDatabase>
 #include <QIcon>
+#include <QPainter>
+#include <QPainterPath>
+#include <QLinearGradient>
+#include <QPixmap>
 #include <QFont>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -17,7 +21,11 @@
 #include <QStatusBar>
 #include <QToolBar>
 namespace VZ{MainWindow::MainWindow(QWidget*p):QMainWindow(p){
- setWindowTitle("VZ Shorts Maker");setMinimumSize(980,680);setWindowIcon(QIcon(":/vz/vz-mark.png"));
+ setWindowTitle("VZ Shorts Maker");setMinimumSize(980,680);
+ QPixmap iconPixmap(128,128);iconPixmap.fill(Qt::transparent);QPainter painter(&iconPixmap);painter.setRenderHint(QPainter::Antialiasing);
+ QPainterPath tile;tile.addRoundedRect(QRectF(6,6,116,116),26,26);QLinearGradient gradient(0,0,128,128);gradient.setColorAt(0,QColor("#315efb"));gradient.setColorAt(1,QColor("#183cae"));painter.setPen(Qt::NoPen);painter.setBrush(gradient);painter.drawPath(tile);
+ QPainterPath mark;mark.moveTo(29,30);mark.lineTo(47,30);mark.lineTo(64,77);mark.lineTo(81,30);mark.lineTo(99,30);mark.lineTo(73,99);mark.lineTo(56,99);mark.closeSubpath();painter.setBrush(Qt::white);painter.drawPath(mark);
+ QPainterPath play;play.moveTo(83,68);play.lineTo(104,83);play.lineTo(83,98);play.closeSubpath();painter.setBrush(QColor("#8ee3ff"));painter.drawPath(play);painter.end();setWindowIcon(QIcon(iconPixmap));
  const int fontId=QFontDatabase::addApplicationFont(":/vz/NotoSansArabic[wdth,wght].ttf");
  if(fontId>=0){const auto families=QFontDatabase::applicationFontFamilies(fontId);if(!families.isEmpty())qApp->setFont(QFont(families.first()));}
  QFile qss(QCoreApplication::applicationDirPath()+"/resources/dark.qss");if(qss.open(QIODevice::ReadOnly))qApp->setStyleSheet(QString::fromUtf8(qss.readAll()));

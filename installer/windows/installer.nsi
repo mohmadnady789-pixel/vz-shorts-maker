@@ -44,7 +44,7 @@ FunctionEnd
 
 Section "VZ Shorts Maker"
  SetOutPath "$INSTDIR"
- File /r "${STAGE_DIR}\\*.*"
+ File /r "${STAGE_DIR}\*.*"
  WriteUninstaller "$INSTDIR\\Uninstall.exe"
  CreateDirectory "$SMPROGRAMS\\VZ Shorts Maker"
  CreateShortcut "$SMPROGRAMS\\VZ Shorts Maker\\VZ Shorts Maker.lnk" "$INSTDIR\\vz-shorts.exe"

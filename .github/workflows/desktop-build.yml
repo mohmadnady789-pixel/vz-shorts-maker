@@ -1,35 +1,95 @@
-name: VZ Shorts Maker Desktop
-
+name: VZ Shorts Maker Desktop Qt
 on:
-  workflow_dispatch:
   push:
-    tags: ["desktop-v*"]
-
+    branches: [develop, "feature/**"]
+    tags: ["v*"]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
 permissions:
   contents: read
-
-env:
-  GIT_DEFAULT_HASH: sha256
-
 jobs:
-  windows-core-cli:
-    runs-on: windows-2022
+  windows-desktop:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          fetch-depth: 0
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install Python test dependencies
-        run: python -m pip install --disable-pip-version-check numpy
-      - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Build shared core and CLI prototype
+        with: {python-version: "3.11"}
+      - name: Install test dependency
+        run: python -m pip install --disable-pip-version-check numpy aqtinstall
+      - name: Install Qt 6.6.2
+        shell: pwsh
+        run: |
+          python -m aqt install-qt windows desktop 6.6.2 win64_msvc2019_64 -m qtmultimedia
+          "C:\Qt\6.6.2\msvc2019_64\bin" | Out-File -Append $env:GITHUB_PATH
+      - name: Install NSIS and 7-Zip
+        run: choco install nsis 7zip -y --no-progress
+      - name: Install FFmpeg and validate OpenH264
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Invoke-WebRequest "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile "$env:RUNNER_TEMP\ffmpeg.zip"
+          Expand-Archive "$env:RUNNER_TEMP\ffmpeg.zip" "$env:RUNNER_TEMP\ffmpeg" -Force
+          $root = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Directory | Select-Object -First 1
+          New-Item -ItemType Directory -Force "ffmpeg\bin" | Out-Null
+          Copy-Item "$($root.FullName)\bin\*" "ffmpeg\bin\" -Recurse -Force
+          & "ffmpeg\bin\ffmpeg.exe" -hide_banner -encoders | Select-String "libopenh264"
+          if ($LASTEXITCODE -ne 0) { throw "libopenh264 missing; libx264 fallback is forbidden." }
+          & "ffmpeg\bin\ffmpeg.exe" -hide_banner -buildconf | Out-File "ffmpeg\BUILD-CONFIG.txt"
+          Copy-Item LICENSES\FFMPEG-LGPL-NOTICE.md,LICENSES\OPENH264-NOTICE.md ffmpeg\
+      - name: Configure Release
+        run: cmake -S . -B build -A x64 -DCMAKE_PREFIX_PATH=C:\Qt\6.6.2\msvc2019_64 -DCMAKE_BUILD_TYPE=Release -DVZ_BUILD_QT_DESKTOP=ON -DVZ_BUILD_CLI=ON -DVZ_BUILD_TESTS=ON
+      - name: Build Release
         run: cmake --build build --config Release --parallel 2
-      - name: Run tests
+      - name: CTest
         run: ctest --test-dir build -C Release --output-on-failure
-
-# Qt Widgets UI and NSIS/portable packaging are added in M2. This workflow
-# intentionally does not call the CLI a finished Desktop application.
+      - name: Deploy Qt and stage app
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "build\desktop\Release\vz-shorts.exe"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\deploy" | Out-Null
+          windeployqt --release --svg --compiler-runtime --dir "$env:RUNNER_TEMP\deploy" "$exe"
+          Copy-Item $exe "$env:RUNNER_TEMP\deploy\"
+          Copy-Item styles "$env:RUNNER_TEMP\deploy\styles" -Recurse
+          Copy-Item ffmpeg "$env:RUNNER_TEMP\deploy\ffmpeg" -Recurse
+          Copy-Item LICENSE "$env:RUNNER_TEMP\deploy\"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\deploy\resources","$env:RUNNER_TEMP\deploy\licenses" | Out-Null
+          Copy-Item desktop\resources\dark.qss "$env:RUNNER_TEMP\deploy\resources\"
+          Copy-Item LICENSES\*.md "$env:RUNNER_TEMP\deploy\licenses\"
+      - name: Verify staged application
+        run: "& '$env:RUNNER_TEMP\deploy\vz-shorts.exe' --verify-install"
+      - name: CPack ZIP
+        run: cpack --config build\desktop\CPackConfig.cmake -G ZIP -C Release
+      - name: Build NSIS Setup
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer\windows\stage | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\deploy\*" installer\windows\stage\ -Recurse -Force
+          makensis /V2 installer\windows\installer.nsi
+          Move-Item installer\windows\VZ-Shorts-Maker-Setup.exe "$env:RUNNER_TEMP\VZ-Shorts-Maker-Setup.exe"
+      - name: Portable ZIP
+        run: 7z a -tzip "$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip" "$env:RUNNER_TEMP\deploy\*"
+      - name: SHA256SUMS
+        shell: pwsh
+        run: |
+          $files = @("$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip","$env:RUNNER_TEMP\VZ-Shorts-Maker-Setup.exe")
+          $lines = foreach ($f in $files) { $h = Get-FileHash $f -Algorithm SHA256; "$($h.Hash.ToLower())  $(Split-Path $f -Leaf)" }
+          $lines | Set-Content "$env:RUNNER_TEMP\SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VZ-Shorts-Maker-Windows-Desktop
+          path: |
+            ${{ runner.temp }}\VZ-Shorts-Maker-Portable.zip
+            ${{ runner.temp }}\VZ-Shorts-Maker-Setup.exe
+            ${{ runner.temp }}\SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Draft GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            ${{ runner.temp }}\VZ-Shorts-Maker-Portable.zip
+            ${{ runner.temp }}\VZ-Shorts-Maker-Setup.exe
+            ${{ runner.temp }}\SHA256SUMS.txt

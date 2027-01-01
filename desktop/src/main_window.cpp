@@ -1,29 +1,26 @@
 #include "main_window.hpp"
+#include "style_gallery.hpp"
+#include "editor_form.hpp"
+#include "result_screen.hpp"
+#include "settings.hpp"
+#include "about_licenses.hpp"
+#include <QApplication>
 #include <QAction>
-#include <QLabel>
+#include <QFile>
 #include <QMenuBar>
-#include <QMenu>
 #include <QMessageBox>
-#include <QVBoxLayout>
-#include <QWidget>
-namespace VZ {
-MainWindow::MainWindow(QWidget *parent):QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("VZ Shorts Maker"));
-    auto *root=new QWidget(this); auto *layout=new QVBoxLayout(root);
-    auto *label=new QLabel(QStringLiteral("VZ Shorts Maker — واجهة سطح المكتب قيد البناء (M2)"),root);
-    label->setAlignment(Qt::AlignCenter); layout->addWidget(label);
-    auto *audioPolicy=new QLabel(QStringLiteral("No Music — Voice + Clean SFX Only."),root);
-    audioPolicy->setAlignment(Qt::AlignCenter); layout->addWidget(audioPolicy);
-    setCentralWidget(root);
-
-    QMenu *helpMenu = menuBar()->addMenu(QStringLiteral("مساعدة"));
-    QAction *aboutAction = helpMenu->addAction(QStringLiteral("حول VZ Shorts Maker"));
-    connect(aboutAction, &QAction::triggered, this, [this]() {
-        QMessageBox::about(this, QStringLiteral("حول VZ Shorts Maker"),
-            QStringLiteral("VZ Shorts Maker\n\nNo Music — Voice + Clean SFX Only.\nOptional My Voice — 100% local, with consent (Off by default).\n\n"
-                           "ينشئ التطبيق تعليقًا صوتيًا محليًا ومؤثرات إجرائية نظيفة فقط. "
-                           "لا ينشئ التطبيق موسيقى. يمكنك إضافة الموسيقى بنفسك عند النشر على TikTok أو Reels أو YouTube."));
-    });
-    resize(520,320);
-}
-}
+#include <QStackedWidget>
+#include <QStatusBar>
+#include <QToolBar>
+namespace VZ{MainWindow::MainWindow(QWidget*p):QMainWindow(p){
+ setWindowTitle("VZ Shorts Maker");setMinimumSize(980,680);
+ QFile qss(QCoreApplication::applicationDirPath()+"/resources/dark.qss");if(qss.open(QIODevice::ReadOnly))qApp->setStyleSheet(QString::fromUtf8(qss.readAll()));
+ auto*bar=addToolBar("VZ");auto*a=bar->addAction("الأنماط");auto*s=bar->addAction("الإعدادات");auto*h=menuBar()->addMenu("مساعدة")->addAction("التراخيص");
+ stack_=new QStackedWidget(this);gallery_=new StyleGallery(QCoreApplication::applicationDirPath()+"/styles",stack_);editor_=new EditorForm(QCoreApplication::applicationDirPath()+"/styles",stack_);result_=new ResultScreen(stack_);settings_=new SettingsPage(stack_);
+ stack_->addWidget(gallery_);stack_->addWidget(editor_);stack_->addWidget(result_);stack_->addWidget(settings_);setCentralWidget(stack_);statusBar()->showMessage("بدون موسيقى • صوت + مؤثرات إجرائية فقط");
+ connect(a,&QAction::triggered,this,[this]{stack_->setCurrentWidget(gallery_);});connect(s,&QAction::triggered,this,[this]{stack_->setCurrentWidget(settings_);});connect(h,&QAction::triggered,this,[this]{AboutLicenses::show(this);});
+ connect(gallery_,&StyleGallery::styleChosen,this,[this](const QString&id){editor_->setStyle(id);stack_->setCurrentWidget(editor_);});
+ connect(editor_,&EditorForm::finished,this,[this](const QString&p){result_->setPath(p);stack_->setCurrentWidget(result_);});
+ connect(editor_,&EditorForm::failed,this,[this](const QString&e){QMessageBox::warning(this,"تعذر التصيير",e);});
+ connect(result_,&ResultScreen::back,this,[this]{stack_->setCurrentWidget(gallery_);});connect(settings_,&SettingsPage::back,this,[this]{stack_->setCurrentWidget(gallery_);});stack_->setCurrentWidget(gallery_);
+}}

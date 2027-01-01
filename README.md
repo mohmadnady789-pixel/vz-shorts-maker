@@ -98,6 +98,10 @@ Do not merge a milestone until its acceptance checks pass. See `docs/CHANGELOG.m
 - `assets/`: placeholder directories for licensed fonts/icons and model download metadata; model weights are never committed.
 - `local_memory/` and `dataset.jsonl`: runtime-generated user data only; excluded from Git and never uploaded without explicit consent.
 
+## Windows Desktop (M2)
+
+Qt 6.6 Widgets desktop shell shares the C++17 core. Lite uses installed Windows Arabic SAPI voices locally or a user WAV; no neural weights are bundled. My Voice remains optional and gated until an approved checkpoint and secure local profile lifecycle pass release gates. See docs/desktop.md and docs/VOICE_DEFAULT.md.
+
 ## Release gates still open
 
 - The ten-style visual/render acceptance set is implemented and tested with procedural SFX-only previews. GitHub Actions workflow `.github/workflows/styles-acceptance.yml` runs the ten-style matrix and uploads one artifact per style. Those preview MP4s are not evidence of Arabic TTS output.

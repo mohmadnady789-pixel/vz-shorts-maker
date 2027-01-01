@@ -1,0 +1,8 @@
+QWidget{background:#10141d;color:#e8edf5;font-family:"Segoe UI";font-size:10pt}
+QMainWindow,QMenuBar,QToolBar{background:#151b27}
+QLabel#title{font-size:20pt;font-weight:700;color:#fff;padding:8px}
+QPushButton{background:#315efb;color:white;border:0;border-radius:7px;padding:10px 18px}
+QPushButton:hover{background:#4974ff}
+QPushButton:disabled{background:#394355;color:#8792a5}
+QLineEdit,QTextEdit,QComboBox,QListWidget{background:#1b2433;border:1px solid #344156;border-radius:6px;padding:8px}
+QStatusBar{background:#151b27;color:#aebbd0}

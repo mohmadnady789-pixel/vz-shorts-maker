@@ -43,11 +43,11 @@ Generate a first demo:
   --title "خمس نصائح لإدارة الوقت" \
   --desc "ابدأ بأهم مهمة. قسّم يومك إلى فترات قصيرة. أغلق الإشعارات وقت التركيز." \
   --style neon_bento \
-  --vcodec libx264 \
+  --vcodec libopenh264 \
   --out demo.mp4
 ```
 
-On Windows, run `build\\Release\\vz-shorts.exe` and provide the same arguments. The default release encoder is `libopenh264` (the intended LGPL-friendly path, only when FFmpeg is compiled with `--enable-libopenh264`). The sample command selects `libx264` only for development environments that provide it; that development binary is not a distributable build. Add `--ffmpeg C:\\path\\to\\ffmpeg.exe` or `--font C:\\Windows\\Fonts\\arial.ttf` when they are not discoverable.
+On Windows, run `build\\Release\\vz-shorts.exe` and provide the same arguments. The default release encoder is `libopenh264` (the intended LGPL-friendly path, only when FFmpeg is compiled with `--enable-libopenh264`). The sample command selects `libopenh264` only for development environments that provide it; that development binary is not a distributable build. Add `--ffmpeg C:\\path\\to\\ffmpeg.exe` or `--font C:\\Windows\\Fonts\\arial.ttf` when they are not discoverable.
 
 For a test-only render without speech, explicitly use `--sfx-preview`; it is not a production output.
 

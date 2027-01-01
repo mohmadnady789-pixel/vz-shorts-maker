@@ -27,7 +27,7 @@ def main() -> int:
             start = time.monotonic()
             rendered = temp / f"{style_id}-{pass_no}.mp4"
             run_render([str(cli), "--cli", "--style", style_id, "--styles", str(ROOT / "styles"),
-                        "--plan-json", str(plan_path), "--sfx-preview", "--vcodec", "libx264", "--out", str(rendered)],
+                        "--plan-json", str(plan_path), "--sfx-preview", "--vcodec", "libopenh264", "--out", str(rendered)],
                        temp / f"render-{pass_no}.log")
             durations.append(round(time.monotonic() - start, 2))
             hashes.append(frame_hashes(rendered))

@@ -162,6 +162,10 @@ jobs:
           cat "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt"
           cp /c/ffmpeg-src/ffmpeg.tar.xz "$WORKSPACE/ffmpeg/source/"
           cp -r /c/ffmpeg-src/openh264 "$WORKSPACE/ffmpeg/source/openh264-source"
+          # Ship the complete corresponding source tree, but never its local Git
+          # object database or hooks; those are not needed to rebuild the library.
+          rm -rf "$WORKSPACE/ffmpeg/source/openh264-source/.git"
+          test ! -e "$WORKSPACE/ffmpeg/source/openh264-source/.git"
           cp /c/ffmpeg-src/ffmpeg-6.1.1/COPYING.LGPLv2.1 "$WORKSPACE/ffmpeg/"
           cp /c/ffmpeg-src/openh264/LICENSE "$WORKSPACE/ffmpeg/OPENH264-LICENSE.txt"
           cp "$WORKSPACE/LICENSES/FFMPEG-LGPL-NOTICE.md" "$WORKSPACE/LICENSES/OPENH264-NOTICE.md" "$WORKSPACE/ffmpeg/"

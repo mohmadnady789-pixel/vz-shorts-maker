@@ -73,7 +73,7 @@ jobs:
           cp -r /c/ffmpeg-src/openh264 "$WORKSPACE/ffmpeg/source/openh264-source"
           cp /c/ffmpeg-src/ffmpeg-6.1.1/COPYING.LGPLv2.1 "$WORKSPACE/ffmpeg/"
           cp /c/ffmpeg-src/openh264/LICENSE "$WORKSPACE/ffmpeg/OPENH264-LICENSE.txt"
-          cp LICENSES/FFMPEG-LGPL-NOTICE.md LICENSES/OPENH264-NOTICE.md "$WORKSPACE/ffmpeg/"
+          cp "$WORKSPACE/LICENSES/FFMPEG-LGPL-NOTICE.md" "$WORKSPACE/LICENSES/OPENH264-NOTICE.md" "$WORKSPACE/ffmpeg/"
           /ucrt64/bin/ffmpeg.exe -hide_banner -encoders | grep -q libopenh264
           /ucrt64/bin/ffmpeg.exe -hide_banner -filters | grep -q drawtext
           /ucrt64/bin/ffmpeg.exe -hide_banner -buildconf > "$WORKSPACE/ffmpeg/BUILD-CONFIG.txt"

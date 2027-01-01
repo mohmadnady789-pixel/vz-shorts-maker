@@ -20,9 +20,12 @@ Unicode true
 !ifndef STAGE_DIR
   !error "Pass /DSTAGE_DIR=<absolute staged distribution directory>"
 !endif
+!ifndef SETUP_OUTPUT
+  !error "Pass /DSETUP_OUTPUT=<absolute Setup EXE output path>"
+!endif
 
 Name "VZ Shorts Maker"
-OutFile "VZ-Shorts-Maker-Setup.exe"
+OutFile "${SETUP_OUTPUT}"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${LICENSE_FILE}"
 !insertmacro MUI_PAGE_LICENSE "${THIRD_PARTY_LICENSE_FILE}"

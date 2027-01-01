@@ -61,7 +61,11 @@ jobs:
           "$PKG_CONFIG" --modversion harfbuzz
           "$PKG_CONFIG" --modversion openh264
           "$PKG_CONFIG" --static --libs freetype2 fribidi harfbuzz openh264
-          ./configure --prefix=/ucrt64 --arch=x86_64 --target-os=mingw32 --enable-static --disable-shared --disable-gpl --disable-nonfree --disable-autodetect --enable-libopenh264 --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --disable-debug --disable-doc --disable-ffplay --disable-libx264 --disable-libx265 --pkg-config-flags=--static --extra-ldflags=-static
+          if ! ./configure --prefix=/ucrt64 --arch=x86_64 --target-os=mingw32 --enable-static --disable-shared --disable-gpl --disable-nonfree --disable-autodetect --enable-libopenh264 --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --disable-debug --disable-doc --disable-ffplay --disable-libx264 --disable-libx265 --pkg-config-flags=--static; then
+            echo "FFmpeg configure failed; diagnostic tail follows."
+            tail -n 240 ffbuild/config.log || true
+            exit 1
+          fi
           make -j2 && make install
           mkdir -p "$WORKSPACE/ffmpeg/bin" "$WORKSPACE/ffmpeg/source"
           cp /ucrt64/bin/ffmpeg.exe /ucrt64/bin/ffprobe.exe "$WORKSPACE/ffmpeg/bin/"

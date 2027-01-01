@@ -235,17 +235,12 @@ jobs:
           New-Item -ItemType Directory -Force "installer\windows\stage" | Out-Null
           Copy-Item "$env:RUNNER_TEMP\deploy\*" installer\windows\stage\ -Recurse -Force
 
-          $requiredLicenseFiles = @(
-            "installer\windows\stage\LICENSE",
-            "installer\windows\stage\licenses\THIRD_PARTY_NOTICES.txt"
-          )
-          foreach ($licenseFile in $requiredLicenseFiles) {
-            if (-not (Test-Path $licenseFile -PathType Leaf)) {
-              Write-Host "Staged distribution files:"
-              Get-ChildItem "installer\windows\stage" -Recurse | Select-Object -ExpandProperty FullName
-              throw "Required NSIS license page input is missing: $licenseFile"
-            }
-          }
+          $stageRoot = (Resolve-Path "installer\windows\stage").Path
+          $licenseFile = (Resolve-Path (Join-Path $stageRoot "LICENSE")).Path
+          $thirdPartyLicenseFile = (Resolve-Path (Join-Path $stageRoot "licenses\THIRD_PARTY_NOTICES.txt")).Path
+          Write-Host "NSIS stage: $stageRoot"
+          Write-Host "Primary license: $licenseFile"
+          Write-Host "Third-party notices: $thirdPartyLicenseFile"
 
           $makensis = $env:NSIS_MAKENSIS
           if (-not $makensis -or -not (Test-Path $makensis)) {
@@ -253,7 +248,14 @@ jobs:
             $makensis = $command.Source
           }
           Write-Host "Building installer with: $makensis"
-          & $makensis /V2 installer\windows\installer.nsi
+          $nsisArgs = @(
+            "/V2",
+            "/DLICENSE_FILE=$licenseFile",
+            "/DTHIRD_PARTY_LICENSE_FILE=$thirdPartyLicenseFile",
+            "/DSTAGE_DIR=$stageRoot",
+            "installer\windows\installer.nsi"
+          )
+          & $makensis @nsisArgs
           if ($LASTEXITCODE -ne 0) { throw "NSIS installer compilation failed: exit $LASTEXITCODE" }
           if (-not (Test-Path "VZ-Shorts-Maker-Setup.exe")) { throw "NSIS did not produce VZ-Shorts-Maker-Setup.exe" }
           Move-Item "VZ-Shorts-Maker-Setup.exe" "$env:RUNNER_TEMP\VZ-Shorts-Maker-Setup.exe"

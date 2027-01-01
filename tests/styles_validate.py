@@ -15,15 +15,15 @@ STYLE_IDS = [
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate all ten StylePacks against the compiled Core validator.")
     parser.add_argument("project_root", type=Path)
-    parser.add_argument("--build-dir", type=Path, default=Path("build"))
+    parser.add_argument("--cli", type=Path, required=True, help="Exact CLI executable produced by the active CMake generator.")
     args = parser.parse_args()
     root = args.project_root.resolve()
-    build_dir = args.build_dir if args.build_dir.is_absolute() else root / args.build_dir
+    cli = args.cli.resolve()
     styles = root / "styles"
     style_files = sorted(styles.glob("*.json"))
     ids = {json.loads(p.read_text(encoding="utf-8"))["id"] for p in style_files}
     assert len(style_files) == 10 and ids == set(STYLE_IDS), (len(style_files), ids)
-    cli = build_dir / ("vz-shorts.exe" if sys.platform == "win32" else "vz-shorts")
+    assert cli.is_file(), f"CLI executable not found: {cli}"
     for style_id in STYLE_IDS:
         data = json.loads((styles / f"{style_id}.json").read_text(encoding="utf-8"))
         assert data["layout"]["caption_box"]["enabled"] is True

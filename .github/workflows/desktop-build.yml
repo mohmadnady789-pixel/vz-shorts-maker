@@ -52,7 +52,34 @@ jobs:
           if (Test-Path $svgConfig) { Write-Host "Qt SVG CMake config is available: $svgConfig" }
           else { Write-Host "Qt SVG is not required by the current desktop target; windeployqt is run without --svg." }
       - name: Install NSIS and 7-Zip
-        run: choco install nsis 7zip -y --no-progress
+        shell: pwsh
+        run: |
+          choco install nsis 7zip -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Chocolatey NSIS/7-Zip installation failed: exit $LASTEXITCODE" }
+
+          $nsisCandidates = @(
+            (Join-Path "${env:ProgramFiles(x86)}" "NSIS\makensis.exe"),
+            (Join-Path $env:ProgramFiles "NSIS\makensis.exe"),
+            (Join-Path $env:ChocolateyInstall "lib\nsis\tools\NSIS\makensis.exe")
+          )
+          $makensis = $nsisCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $makensis) {
+            Write-Host "NSIS candidate paths:"
+            $nsisCandidates | ForEach-Object { Write-Host "  $_" }
+            if (Test-Path $env:ChocolateyInstall) {
+              Get-ChildItem $env:ChocolateyInstall -Filter makensis.exe -Recurse -ErrorAction SilentlyContinue |
+                Select-Object -ExpandProperty FullName
+            }
+            throw "NSIS was installed but makensis.exe could not be located."
+          }
+
+          $nsisHome = Split-Path $makensis -Parent
+          "$nsisHome" | Out-File -Append $env:GITHUB_PATH -Encoding utf8
+          "NSIS_HOME=$nsisHome" | Out-File -Append $env:GITHUB_ENV -Encoding utf8
+          "NSIS_MAKENSIS=$makensis" | Out-File -Append $env:GITHUB_ENV -Encoding utf8
+          Write-Host "NSIS compiler: $makensis"
+          & $makensis /VERSION
+          if ($LASTEXITCODE -ne 0) { throw "makensis self-check failed: exit $LASTEXITCODE" }
       - name: Configure MSYS2 toolchain for LGPL FFmpeg and OpenH264
         uses: msys2/setup-msys2@v2
         with:
@@ -204,7 +231,15 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force installer\windows\stage | Out-Null
           Copy-Item "$env:RUNNER_TEMP\deploy\*" installer\windows\stage\ -Recurse -Force
-          makensis /V2 installer\windows\installer.nsi
+          $makensis = $env:NSIS_MAKENSIS
+          if (-not $makensis -or -not (Test-Path $makensis)) {
+            $command = Get-Command makensis.exe -ErrorAction Stop
+            $makensis = $command.Source
+          }
+          Write-Host "Building installer with: $makensis"
+          & $makensis /V2 installer\windows\installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "NSIS installer compilation failed: exit $LASTEXITCODE" }
+          if (-not (Test-Path "VZ-Shorts-Maker-Setup.exe")) { throw "NSIS did not produce VZ-Shorts-Maker-Setup.exe" }
           Move-Item "VZ-Shorts-Maker-Setup.exe" "$env:RUNNER_TEMP\VZ-Shorts-Maker-Setup.exe"
       - name: Portable ZIP
         run: 7z a -tzip "$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip" "$env:RUNNER_TEMP\deploy\*"

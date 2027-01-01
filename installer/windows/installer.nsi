@@ -1,21 +1,21 @@
 Unicode true
 !include "MUI2.nsh"
+!define MULTIUSER_EXECUTIONLEVEL Highest
+!define MULTIUSER_MUI
+!define MULTIUSER_USE_PROGRAMFILES64
+!define MULTIUSER_INSTALLMODE_COMMANDLINE
+!define MULTIUSER_INSTALLMODE_INSTDIR "VZ Shorts Maker"
+!define MULTIUSER_INSTALLMODE_DEFAULT_REGISTRY_KEY "Software\VZID\VZ Shorts Maker"
+!define MULTIUSER_INSTALLMODE_DEFAULT_REGISTRY_VALUENAME "InstallMode"
+!define MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_KEY "Software\VZID\VZ Shorts Maker"
+!define MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_VALUENAME "InstallDir"
 !include "MultiUser.nsh"
 Name "VZ Shorts Maker"
 OutFile "VZ-Shorts-Maker-Setup.exe"
-InstallDir "$PROGRAMFILES64\VZ Shorts Maker"
-RequestExecutionLevel highest
-!define MULTIUSER_EXECUTIONLEVEL Standard
-!define MULTIUSER_INSTALLMODE_COMMANDLINE
-!define MULTIUSER_INSTALLMODE_DEFAULT_REGISTRY_KEY "Software\VZID\VZ Shorts Maker"
-!define MULTIUSER_INSTALLMODE_DEFAULT_REGISTRY_VALUENAME "InstallMode"
-!define MULTIUSER_INSTALLMODE_INSTDIR "$PROGRAMFILES64\VZ Shorts Maker"
-!define MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_KEY "Software\VZID\VZ Shorts Maker"
-!define MULTIUSER_INSTALLMODE_INSTDIR_REGISTRY_VALUENAME "InstallDir"
-!insertmacro MULTIUSER_INIT
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "LICENSE"
 !insertmacro MUI_PAGE_LICENSE "LICENSES\THIRD_PARTY_NOTICES.txt"
+!insertmacro MULTIUSER_PAGE_INSTALLMODE
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -23,6 +23,12 @@ RequestExecutionLevel highest
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Arabic"
+Function .onInit
+ !insertmacro MULTIUSER_INIT
+FunctionEnd
+Function un.onInit
+ !insertmacro MULTIUSER_UNINIT
+FunctionEnd
 Section "VZ Shorts Maker"
  SetOutPath "$INSTDIR"
  File /r "installer\windows\stage\*.*"

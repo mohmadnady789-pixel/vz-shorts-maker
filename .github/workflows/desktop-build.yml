@@ -238,9 +238,13 @@ jobs:
           $stageRoot = (Resolve-Path "installer\windows\stage").Path
           $licenseFile = (Resolve-Path (Join-Path $stageRoot "LICENSE")).Path
           $thirdPartyLicenseFile = (Resolve-Path (Join-Path $stageRoot "licenses\THIRD_PARTY_NOTICES.txt")).Path
+          $setupOutput = Join-Path $env:RUNNER_TEMP "VZ-Shorts-Maker-Setup.exe"
+          if (Test-Path $setupOutput) { Remove-Item $setupOutput -Force }
+
           Write-Host "NSIS stage: $stageRoot"
           Write-Host "Primary license: $licenseFile"
           Write-Host "Third-party notices: $thirdPartyLicenseFile"
+          Write-Host "Setup output: $setupOutput"
 
           $makensis = $env:NSIS_MAKENSIS
           if (-not $makensis -or -not (Test-Path $makensis)) {
@@ -253,12 +257,25 @@ jobs:
             "/DLICENSE_FILE=$licenseFile",
             "/DTHIRD_PARTY_LICENSE_FILE=$thirdPartyLicenseFile",
             "/DSTAGE_DIR=$stageRoot",
+            "/DSETUP_OUTPUT=$setupOutput",
             "installer\windows\installer.nsi"
           )
           & $makensis @nsisArgs
-          if ($LASTEXITCODE -ne 0) { throw "NSIS installer compilation failed: exit $LASTEXITCODE" }
-          if (-not (Test-Path "VZ-Shorts-Maker-Setup.exe")) { throw "NSIS did not produce VZ-Shorts-Maker-Setup.exe" }
-          Move-Item "VZ-Shorts-Maker-Setup.exe" "$env:RUNNER_TEMP\VZ-Shorts-Maker-Setup.exe"
+          $nsisExit = $LASTEXITCODE
+          if ($nsisExit -ne 0) {
+            throw "NSIS installer compilation failed: exit $nsisExit"
+          }
+          if (-not (Test-Path $setupOutput -PathType Leaf)) {
+            Write-Host "NSIS completed without a nonzero exit but did not create the requested output."
+            Write-Host "Installer directory contents:"
+            Get-ChildItem "installer\windows" -Force | Select-Object FullName,Length
+            Write-Host "Workspace root contents:"
+            Get-ChildItem "." -Filter "*Setup*.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length
+            throw "NSIS did not create the requested Setup EXE: $setupOutput"
+          }
+          $setupInfo = Get-Item $setupOutput
+          if ($setupInfo.Length -lt 100000) { throw "Setup EXE is unexpectedly small: $($setupInfo.Length) bytes" }
+          Write-Host "Created branded installer: $($setupInfo.FullName) ($($setupInfo.Length) bytes)"
       - name: Portable ZIP
         run: 7z a -tzip "$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip" "$env:RUNNER_TEMP\deploy\*"
       - name: SHA256SUMS

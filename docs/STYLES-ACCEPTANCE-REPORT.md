@@ -1,14 +1,14 @@
 # VZ Shorts Maker — M1.5 10-Style Acceptance Report
 
 **Validation date:** 2027-01-01  
-**Validated code commit:** `1d62e30185ac435bce75f790e2d0756bce566852487723d3277d8356a7382c04`  
+**Validated code commit:** `fcf86f80809b6a70bf8416f75db982b75dadbd902b407f9eef6c65dddc60225f`  
 **Branch:** `feature/m1-styles-all-10`  
 **PR target:** `develop`  
 **ScenePlan schema:** v3.1
 
 ## Acceptance result
 
-<badge>**PASS — 10/10 styles rendered and verified**</badge>
+**PASS — 10/10 styles rendered and verified**
 
 All ten procedural preview videos rendered using FFmpeg built with `libopenh264`. Each MP4 passed FFprobe and visual/audio acceptance checks:
 
@@ -42,10 +42,10 @@ The complete video-frame and audio-sample hashes are recorded in `styles-accepta
 
 ## CI results on the validated code commit
 
-- **Core CI #18:** PASS on Windows 2022 and Ubuntu 24.04. Includes CMake configure/build, CTest, Python dependencies, OpenH264 verification, CLI demo render, No Music policy, and My Voice metadata policy.
-- **10 Style Acceptance #8:** PASS. Includes Core/policy tests, My Voice metadata tests, Python module compile, FFmpeg/OpenH264 build, renderer build, encoder verification, source archive creation, all ten MP4 acceptance checks, independent repeat renders, decoded video/audio hash comparisons, and artifact upload.
+- **Core CI #20:** PASS on Windows 2022 and Ubuntu 24.04. Includes CMake configure/build, CTest, Python dependencies, OpenH264 verification, CLI demo render, No Music policy, and My Voice metadata policy.
+- **10 Style Acceptance #10:** PASS. Includes Core/policy tests, My Voice metadata tests, Python module compile, FFmpeg/OpenH264 build, renderer build, encoder verification, source archive creation, all ten MP4 acceptance checks, independent repeat renders, decoded video/audio hash comparisons, and artifact upload.
 
-Both runs were triggered by the push to `feature/m1-styles-all-10`, on the validated code commit above.
+Both successful runs were triggered by the push to `feature/m1-styles-all-10`, on the validated code commit above. See [Core CI #20](https://github.com/mohmadnady789-pixel/vz-shorts-maker/actions/runs/53071418937) and [10 Style Acceptance #10](https://github.com/mohmadnady789-pixel/vz-shorts-maker/actions/runs/53071418857).
 
 ## M1.5 changes confirmed
 
@@ -59,6 +59,7 @@ Both runs were triggered by the push to `feature/m1-styles-all-10`, on the valid
 8. Set explicit UTF-8 decoding in Windows Python subprocess tests and corrected multi-config executable paths.
 9. Added an explicit SFX-preview flag to the Core CI demo.
 10. Added `workflow_dispatch` to this Style Acceptance workflow so it can be manually launched on a selected branch.
+11. Replaced the remaining `libx264` command examples in `README.md` and `tests/styles_determinism.py` with `libopenh264`; no active command in source, tests, or examples invokes `libx264`.
 
 ## Licensing, audio and privacy limitations
 

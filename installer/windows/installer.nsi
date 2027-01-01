@@ -13,7 +13,7 @@ Unicode true
 Name "VZ Shorts Maker"
 OutFile "VZ-Shorts-Maker-Setup.exe"
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_LICENSE "installer\\windows\\stage\\LICENSE"
+!insertmacro MUI_PAGE_LICENSE "installer\windows\stage\licenses\THIRD_PARTY_NOTICES.txt"
 !insertmacro MUI_PAGE_LICENSE "LICENSES\THIRD_PARTY_NOTICES.txt"
 !insertmacro MULTIUSER_PAGE_INSTALLMODE
 !insertmacro MUI_PAGE_DIRECTORY

@@ -93,6 +93,46 @@ jobs:
           make -j2 && make install
           mkdir -p "$WORKSPACE/ffmpeg/bin" "$WORKSPACE/ffmpeg/source"
           cp /ucrt64/bin/ffmpeg.exe /ucrt64/bin/ffprobe.exe "$WORKSPACE/ffmpeg/bin/"
+
+          # Bundle the complete non-system UCRT64 DLL dependency closure for
+          # ffmpeg.exe and ffprobe.exe. Do not ship MSYS (/usr/bin) runtime DLLs.
+          declare -A seen_runtime
+          runtime_queue=("$WORKSPACE/ffmpeg/bin/ffmpeg.exe" "$WORKSPACE/ffmpeg/bin/ffprobe.exe")
+          : > "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt"
+          while (("${#runtime_queue[@]}" > 0)); do
+            current="${runtime_queue[0]}"
+            runtime_queue=("${runtime_queue[@]:1}")
+            [[ -n "${seen_runtime[$current]:-}" ]] && continue
+            seen_runtime["$current"]=1
+            imports="$(objdump -p "$current" | awk '/DLL Name:/ {print $3}')"
+            while IFS= read -r dep; do
+              [[ -z "$dep" ]] && continue
+              dep_lower="$(printf '%s' "$dep" | tr '[:upper:]' '[:lower:]')"
+              if [[ "$dep_lower" == api-ms-win-* || "$dep_lower" == ext-ms-win-* ]]; then
+                continue
+              fi
+              candidate="/ucrt64/bin/$dep"
+              if [[ -f "$candidate" ]]; then
+                staged="$WORKSPACE/ffmpeg/bin/$dep"
+                if [[ ! -f "$staged" ]]; then
+                  cp "$candidate" "$staged"
+                  printf '%s\\n' "$dep" >> "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt"
+                  runtime_queue+=("$staged")
+                fi
+              elif [[ -f "/usr/bin/$dep" ]]; then
+                echo "ERROR: $current imports MSYS-only runtime $dep; refusing to package it."
+                exit 1
+              elif [[ -f "/c/Windows/System32/$dep" || -f "/c/Windows/SysWOW64/$dep" ]]; then
+                continue
+              else
+                echo "ERROR: unresolved FFmpeg runtime import: $dep (imported by $current)"
+                exit 1
+              fi
+            done <<< "$imports"
+          done
+          sort -fu "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt" -o "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt"
+          echo "Bundled UCRT64 runtime DLLs:"
+          cat "$WORKSPACE/ffmpeg/RUNTIME-DLLS.txt"
           cp /c/ffmpeg-src/ffmpeg.tar.xz "$WORKSPACE/ffmpeg/source/"
           cp -r /c/ffmpeg-src/openh264 "$WORKSPACE/ffmpeg/source/openh264-source"
           cp /c/ffmpeg-src/ffmpeg-6.1.1/COPYING.LGPLv2.1 "$WORKSPACE/ffmpeg/"
@@ -140,10 +180,19 @@ jobs:
       - name: Verify staged app and OpenH264 encoder
         shell: pwsh
         run: |
-          & "$env:RUNNER_TEMP\deploy\vz-shorts.exe" --verify-install
+          $deploy = "$env:RUNNER_TEMP\\deploy"
+          $app = Resolve-Path "$deploy\\vz-shorts.exe"
+          $ffmpeg = Resolve-Path "$deploy\\ffmpeg\\bin\\ffmpeg.exe"
+          if (-not (Test-Path "$deploy\\ffmpeg\\bin\\ffprobe.exe")) { throw "Staged ffprobe.exe is missing" }
+
+          # Prove the staged FFmpeg does not depend on MSYS2 being present in PATH.
+          $env:PATH = (($env:PATH -split ';' | Where-Object { $_ -notmatch '(?i)\\\\msys64\\\\(ucrt64|usr)\\\\bin' }) -join ';')
+          & $ffmpeg -hide_banner -version
+          if ($LASTEXITCODE -ne 0) { throw "Staged FFmpeg could not start independently: exit $LASTEXITCODE" }
+
+          & $app --verify-install
           if ($LASTEXITCODE -ne 0) { throw "Desktop install verification failed: exit $LASTEXITCODE" }
-          $cli = Resolve-Path "build\Release\vz-shorts-cli.exe"
-          $ffmpeg = Resolve-Path "$env:RUNNER_TEMP\deploy\ffmpeg\bin\ffmpeg.exe"
+          $cli = Resolve-Path "build\\Release\\vz-shorts-cli.exe"
           & $cli --verify-encoder --ffmpeg "$ffmpeg"
           if ($LASTEXITCODE -ne 0) { throw "OpenH264 encoder smoke test failed: exit $LASTEXITCODE" }
       - name: CPack ZIP and NSIS

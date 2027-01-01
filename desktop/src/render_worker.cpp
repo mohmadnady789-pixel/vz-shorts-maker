@@ -30,6 +30,6 @@ $s.SelectVoice($v.VoiceInfo.Name);$s.SetOutputToWaveFile($Output);$s.Speak($Text
 #endif
  }
  if(stop_){if(!temp.isEmpty())QFile::remove(temp);emit failed("تم الإلغاء.");return;}emit progress("تصيير الفيديو...");
- vz::RenderOptions o;o.output_path=r_.outputPath.toStdString();o.voice_wav_path=voice.toStdString();o.video_encoder="libopenh264";QString ff=QCoreApplication::applicationDirPath()+"/ffmpeg/ffmpeg.exe";o.ffmpeg_path=QFileInfo::exists(ff)?ff.toStdString():"ffmpeg";
+ vz::RenderOptions o;o.output_path=r_.outputPath.toStdString();o.voice_wav_path=voice.toStdString();o.video_encoder="libopenh264";QString ff=QCoreApplication::applicationDirPath()+"/ffmpeg/bin/ffmpeg.exe";o.ffmpeg_path=QFileInfo::exists(ff)?ff.toStdString():"ffmpeg";
  bool ok=vz::renderShortMp4(plan,style,o,&error);if(!temp.isEmpty())QFile::remove(temp);if(stop_){QFile::remove(r_.outputPath);emit failed("تم الإلغاء.");return;}if(!ok){emit failed(QString::fromStdString(error));return;}emit succeeded(r_.outputPath);
 }catch(const std::exception&e){emit failed(QString::fromLocal8Bit(e.what()));}}}

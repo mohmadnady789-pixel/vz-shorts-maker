@@ -54,9 +54,9 @@ jobs:
           PKG_CONFIG_PATH=/mingw64/lib/pkgconfig ./configure --prefix=/mingw64 --arch=x86_64 --target-os=mingw32 --enable-static --disable-shared --disable-gpl --disable-nonfree --disable-autodetect --enable-libopenh264 --enable-libfreetype --enable-libfontconfig --enable-libfribidi --enable-libharfbuzz --disable-debug --disable-doc --disable-ffplay --disable-libx264 --disable-libx265 --pkg-config-flags=--static --extra-ldflags=-static
           make -j2 && make install
           mkdir -p "$GITHUB_WORKSPACE/ffmpeg/bin" "$GITHUB_WORKSPACE/ffmpeg/source"
-          cp /mingw64/bin/ffmpeg.exe /mingw64/bin/ffprobe.exe $GITHUB_WORKSPACE/ffmpeg/bin/
-          cp /c/ffmpeg-src/ffmpeg.tar.xz $GITHUB_WORKSPACE/ffmpeg/source/
-          cp -r /c/ffmpeg-src/openh264 $GITHUB_WORKSPACE/ffmpeg/source/openh264-source
+          cp /mingw64/bin/ffmpeg.exe /mingw64/bin/ffprobe.exe "$GITHUB_WORKSPACE/ffmpeg/bin/"
+          cp /c/ffmpeg-src/ffmpeg.tar.xz "$GITHUB_WORKSPACE/ffmpeg/source/"
+          cp -r /c/ffmpeg-src/openh264 "$GITHUB_WORKSPACE/ffmpeg/source/openh264-source"
           cp /c/ffmpeg-src/ffmpeg-6.1.1/COPYING.LGPLv2.1 "$GITHUB_WORKSPACE/ffmpeg/"
           cp /c/ffmpeg-src/openh264/LICENSE "$GITHUB_WORKSPACE/ffmpeg/OPENH264-LICENSE.txt"
           cp LICENSES/FFMPEG-LGPL-NOTICE.md LICENSES/OPENH264-NOTICE.md "$GITHUB_WORKSPACE/ffmpeg/"
@@ -123,3 +123,17 @@ jobs:
             ${{ runner.temp }}/VZ-Shorts-Maker-Portable.zip
             ${{ runner.temp }}/VZ-Shorts-Maker-Setup.exe
             ${{ runner.temp }}/SHA256SUMS.txt
+
+  source-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create M2 source ZIP
+        run: git archive --format=zip --prefix=VZ-Shorts-Maker-M2-Source/ HEAD -o "$RUNNER_TEMP/VZ-Shorts-Maker-M2-Source.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VZ-Shorts-Maker-M2-Source
+          path: ${{ runner.temp }}/VZ-Shorts-Maker-M2-Source.zip
+          if-no-files-found: error

@@ -38,7 +38,6 @@ jobs:
             base-devel git make nasm pkgconf
             mingw-w64-ucrt-x86_64-toolchain
             mingw-w64-ucrt-x86_64-freetype
-            mingw-w64-ucrt-x86_64-fontconfig
             mingw-w64-ucrt-x86_64-fribidi
             mingw-w64-ucrt-x86_64-harfbuzz
       - name: Build LGPL FFmpeg with OpenH264 from source
@@ -54,7 +53,7 @@ jobs:
           cd /c/ffmpeg-src
           curl -L --fail https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz -o ffmpeg.tar.xz
           tar -xf ffmpeg.tar.xz && cd ffmpeg-6.1.1
-          PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig ./configure --prefix=/ucrt64 --arch=x86_64 --target-os=mingw32 --enable-static --disable-shared --disable-gpl --disable-nonfree --disable-autodetect --enable-libopenh264 --enable-libfreetype --enable-libfontconfig --enable-libfribidi --enable-libharfbuzz --disable-debug --disable-doc --disable-ffplay --disable-libx264 --disable-libx265 --pkg-config-flags=--static --extra-ldflags=-static
+          PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig ./configure --prefix=/ucrt64 --arch=x86_64 --target-os=mingw32 --enable-static --disable-shared --disable-gpl --disable-nonfree --disable-autodetect --enable-libopenh264 --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --disable-debug --disable-doc --disable-ffplay --disable-libx264 --disable-libx265 --pkg-config-flags=--static --extra-ldflags=-static
           make -j2 && make install
           mkdir -p "$WORKSPACE/ffmpeg/bin" "$WORKSPACE/ffmpeg/source"
           cp /ucrt64/bin/ffmpeg.exe /ucrt64/bin/ffprobe.exe "$WORKSPACE/ffmpeg/bin/"

@@ -1,6 +1,7 @@
 #pragma once
 #include "vz/scene_plan.hpp"
 #include "vz/style_pack.hpp"
+#include <atomic>
 #include <string>
 
 namespace vz {
@@ -12,6 +13,7 @@ struct RenderOptions {
     std::string video_encoder = "libopenh264";
     int width = 1080;
     int height = 1920;
+    const std::atomic_bool *cancel_requested = nullptr;
 };
 
 // M0 procedural renderer: vertical MP4 cards with procedural SFX only (no music).

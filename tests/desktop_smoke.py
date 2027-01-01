@@ -8,4 +8,6 @@ src="\n".join(x.read_text(encoding="utf-8") for x in (root/"desktop/src").glob("
 assert "libx264" not in src.lower()
 assert "QNetworkAccessManager" not in src
 assert "System.Speech" in src
+core = (root/"core/src/renderer.cpp").read_text(encoding="utf-8")
+assert "cancel_requested" in core, "renderer must support worker cancellation"
 print("Desktop smoke: PASS")

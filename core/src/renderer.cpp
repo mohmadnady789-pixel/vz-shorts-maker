@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cerrno>
+#include <thread>
 #include <cstdint>
 #include <cmath>
 #include <cstdlib>
@@ -21,6 +23,7 @@
 #else
   #include <sys/types.h>
   #include <sys/wait.h>
+  #include <signal.h>
   #include <unistd.h>
 #endif
 
@@ -73,7 +76,7 @@ bool writeText(const fs::path &path, const std::string &content) {
     return static_cast<bool>(out);
 }
 #ifdef _WIN32
-intptr_t spawn(const std::vector<std::string> &args) {
+intptr_t spawn(const std::vector<std::string> &args, const std::atomic_bool *cancel_requested) {
     std::vector<std::wstring> wide; wide.reserve(args.size());
     for (const auto &arg : args) {
         const int n = MultiByteToWideChar(CP_UTF8,0,arg.c_str(),-1,nullptr,0);
@@ -84,7 +87,23 @@ intptr_t spawn(const std::vector<std::string> &args) {
         wide.push_back(std::move(value));
     }
     std::vector<const wchar_t*> argv; for (const auto &arg : wide) argv.push_back(arg.c_str()); argv.push_back(nullptr);
-    return _wspawnvp(_P_WAIT,wide[0].c_str(),argv.data());
+    if (!cancel_requested) return _wspawnvp(_P_WAIT,wide[0].c_str(),argv.data());
+    const intptr_t pid = _wspawnvp(_P_NOWAIT,wide[0].c_str(),argv.data());
+    if (pid < 0) return pid;
+    HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,FALSE,static_cast<DWORD>(pid));
+    if (!process) return -1;
+    DWORD code = 1;
+    for (;;) {
+        const DWORD wait = WaitForSingleObject(process,50);
+        if (wait == WAIT_OBJECT_0) { GetExitCodeProcess(process,&code); CloseHandle(process); return static_cast<intptr_t>(code); }
+        if (wait != WAIT_TIMEOUT) { CloseHandle(process); return -1; }
+        if (cancel_requested->load()) {
+            TerminateProcess(process,130);
+            WaitForSingleObject(process,INFINITE);
+            CloseHandle(process);
+            return 130;
+        }
+    }
 }
 #else
 intptr_t spawn(const std::vector<std::string> &args) {
@@ -96,8 +115,17 @@ intptr_t spawn(const std::vector<std::string> &args) {
         argv.push_back(nullptr); execvp(argv[0],argv.data()); _exit(127);
     }
     int status = 0;
-    if (waitpid(pid,&status,0) < 0) return -1;
-    return WIFEXITED(status) ? WEXITSTATUS(status) : 128;
+    for (;;) {
+        const pid_t waited = waitpid(pid,&status,cancel_requested ? WNOHANG : 0);
+        if (waited == pid) return WIFEXITED(status) ? WEXITSTATUS(status) : 128;
+        if (waited < 0) { if (errno == EINTR) continue; return -1; }
+        if (cancel_requested && cancel_requested->load()) {
+            kill(pid,SIGTERM);
+            while (waitpid(pid,&status,0) < 0 && errno == EINTR) {}
+            return 130;
+        }
+        if (cancel_requested) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
 }
 #endif
 std::string defaultFont(const std::string &requested,const std::string &family) {
@@ -343,7 +371,7 @@ bool renderShortMp4(const ScenePlan &plan,const StylePack &style,const RenderOpt
                             "-metadata","title=VZ Shorts Procedural Style Demo","-metadata","comment="+(options.voice_wav_path.empty()?std::string("NO_MUSIC_SFX_PREVIEW"):std::string("NO_MUSIC_LOCAL_TTS_WHOOSH_CLICK")),
                             "-c:v",options.video_encoder,"-threads","2","-b:v","2400k","-pix_fmt","yuv420p",
                             "-c:a","aac","-b:a","160k","-ar","48000","-ac","2","-shortest","-movflags","+faststart",output.string()});
-    const intptr_t result=spawn(args);
+    const intptr_t result=spawn(args,options.cancel_requested);
     const bool success=result==0 && fs::exists(output) && fs::file_size(output)>1024U;
     fs::remove_all(temp,ec);
     if (!success) { if (error) *error="FFmpeg render failed (exit "+std::to_string(result)+"). Check drawtext, selected H.264 encoder and output permissions."; return false; }

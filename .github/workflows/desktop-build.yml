@@ -137,9 +137,15 @@ jobs:
           Copy-Item desktop\resources\* "$env:RUNNER_TEMP\deploy\resources\" -Force
           Copy-Item LICENSES\*.md "$env:RUNNER_TEMP\deploy\licenses\"
           Copy-Item LICENSES\THIRD_PARTY_NOTICES.txt "$env:RUNNER_TEMP\deploy\licenses\"
-      - name: Verify staged app
+      - name: Verify staged app and OpenH264 encoder
+        shell: pwsh
         run: |
           & "$env:RUNNER_TEMP\deploy\vz-shorts.exe" --verify-install
+          if ($LASTEXITCODE -ne 0) { throw "Desktop install verification failed: exit $LASTEXITCODE" }
+          $cli = Resolve-Path "build\Release\vz-shorts-cli.exe"
+          $ffmpeg = Resolve-Path "$env:RUNNER_TEMP\deploy\ffmpeg\bin\ffmpeg.exe"
+          & $cli --verify-encoder --ffmpeg "$ffmpeg"
+          if ($LASTEXITCODE -ne 0) { throw "OpenH264 encoder smoke test failed: exit $LASTEXITCODE" }
       - name: CPack ZIP and NSIS
         run: |
           cpack --config build\CPackConfig.cmake -G ZIP -C Release

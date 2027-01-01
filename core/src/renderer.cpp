@@ -88,19 +88,35 @@ intptr_t spawn(const std::vector<std::string> &args, const std::atomic_bool *can
     }
     std::vector<const wchar_t*> argv; for (const auto &arg : wide) argv.push_back(arg.c_str()); argv.push_back(nullptr);
     if (!cancel_requested) return _wspawnvp(_P_WAIT,wide[0].c_str(),argv.data());
-    const intptr_t pid = _wspawnvp(_P_NOWAIT,wide[0].c_str(),argv.data());
-    if (pid < 0) return pid;
-    HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,FALSE,static_cast<DWORD>(pid));
-    if (!process) return -1;
+    auto quote = [](const std::wstring &arg) {
+        std::wstring out(1,L'"');
+        std::size_t slashes = 0;
+        for (wchar_t ch : arg) {
+            if (ch == L'\\') { ++slashes; continue; }
+            if (ch == L'"') out.append(slashes * 2U + 1U,L'\\');
+            else out.append(slashes,L'\\');
+            out.push_back(ch);
+            slashes = 0;
+        }
+        out.append(slashes * 2U,L'\\');
+        out.push_back(L'"');
+        return out;
+    };
+    std::wstring command;
+    for (const auto &arg : wide) { if (!command.empty()) command.push_back(L' '); command += quote(arg); }
+    STARTUPINFOW startup{}; startup.cb = sizeof(startup);
+    PROCESS_INFORMATION info{};
+    if (!CreateProcessW(nullptr,command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,nullptr,&startup,&info)) return -1;
+    CloseHandle(info.hThread);
     DWORD code = 1;
     for (;;) {
-        const DWORD wait = WaitForSingleObject(process,50);
-        if (wait == WAIT_OBJECT_0) { GetExitCodeProcess(process,&code); CloseHandle(process); return static_cast<intptr_t>(code); }
-        if (wait != WAIT_TIMEOUT) { CloseHandle(process); return -1; }
+        const DWORD wait = WaitForSingleObject(info.hProcess,50);
+        if (wait == WAIT_OBJECT_0) { GetExitCodeProcess(info.hProcess,&code); CloseHandle(info.hProcess); return static_cast<intptr_t>(code); }
+        if (wait != WAIT_TIMEOUT) { CloseHandle(info.hProcess); return -1; }
         if (cancel_requested->load()) {
-            TerminateProcess(process,130);
-            WaitForSingleObject(process,INFINITE);
-            CloseHandle(process);
+            TerminateProcess(info.hProcess,130);
+            WaitForSingleObject(info.hProcess,INFINITE);
+            CloseHandle(info.hProcess);
             return 130;
         }
     }

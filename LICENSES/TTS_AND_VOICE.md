@@ -28,3 +28,8 @@ The upstream Python API uses `SilmaTTS().infer(ref_file, ref_text, gen_text, fil
 ## Release checklist
 
 Before commercial release, pin the exact SILMA package version, repository commit, weights and their SHA-256 values; include MIT and Apache notices; verify every dependency; secure a commercial/consented reference voice; record the transcript, speaker authorization, voice file hash and reviewer; test Arabic pronunciation and loudness on supported Windows hardware; and keep all inference local. This document is a review record, not a blanket approval of every voice file or future SILMA release.
+
+
+## Windows built-in speech (Desktop Lite)
+
+The Windows desktop shell may use System.Speech/SAPI only when the end user has an Arabic voice installed in Windows. VZ Shorts Maker does not redistribute Windows voice binaries or recordings; the voice package remains part of the user's Windows installation and is governed by the applicable Microsoft/Windows terms. No network API or automatic voice download is used. The app must not imply that every Windows installation includes an Arabic voice.

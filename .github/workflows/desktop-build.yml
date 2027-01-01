@@ -229,8 +229,24 @@ jobs:
       - name: Build branded Setup EXE
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force installer\windows\stage | Out-Null
+          if (Test-Path "installer\windows\stage") {
+            Remove-Item "installer\windows\stage" -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force "installer\windows\stage" | Out-Null
           Copy-Item "$env:RUNNER_TEMP\deploy\*" installer\windows\stage\ -Recurse -Force
+
+          $requiredLicenseFiles = @(
+            "installer\windows\stage\LICENSE",
+            "installer\windows\stage\licenses\THIRD_PARTY_NOTICES.txt"
+          )
+          foreach ($licenseFile in $requiredLicenseFiles) {
+            if (-not (Test-Path $licenseFile -PathType Leaf)) {
+              Write-Host "Staged distribution files:"
+              Get-ChildItem "installer\windows\stage" -Recurse | Select-Object -ExpandProperty FullName
+              throw "Required NSIS license page input is missing: $licenseFile"
+            }
+          }
+
           $makensis = $env:NSIS_MAKENSIS
           if (-not $makensis -or -not (Test-Path $makensis)) {
             $command = Get-Command makensis.exe -ErrorAction Stop

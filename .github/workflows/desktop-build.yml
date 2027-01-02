@@ -28,6 +28,66 @@ jobs:
           python-version: '3.11'
       - name: Install Python dependencies
         run: python -m pip install --disable-pip-version-check numpy aqtinstall
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.13.1'
+      - name: Prepare portable local Arabic TTS runtime
+        shell: pwsh
+        run: |
+          $runtimeRoot = Join-Path $env:RUNNER_TEMP "tts-runtime"
+          New-Item -ItemType Directory -Force $runtimeRoot | Out-Null
+          Push-Location "tools\tts\runtime"
+          try {
+            npm install --omit=dev --no-audit --no-fund --ignore-scripts
+            if ($LASTEXITCODE -ne 0) { throw "Nabra TTS runtime npm install failed: exit $LASTEXITCODE" }
+            Copy-Item "node_modules" (Join-Path $runtimeRoot "node_modules") -Recurse -Force
+          } finally {
+            Pop-Location
+          }
+
+          $nodeVersion = "v26.13.1"
+          $nodeArchiveName = "node-$nodeVersion-win-x64.zip"
+          $nodeArchive = Join-Path $env:RUNNER_TEMP $nodeArchiveName
+          $checksums = Join-Path $env:RUNNER_TEMP "node-SHASUMS256.txt"
+          Invoke-WebRequest -Uri "https://nodejs.org/dist/$nodeVersion/SHASUMS256.txt" -OutFile $checksums
+          $checksumLine = Get-Content $checksums | Where-Object { $_ -match ("\s+" + [regex]::Escape($nodeArchiveName) + "$") } | Select-Object -First 1
+          if (-not $checksumLine) { throw "Official Node.js SHA256 entry is missing for $nodeArchiveName" }
+          $expectedHash = ($checksumLine -split "\s+")[0].ToLowerInvariant()
+          Invoke-WebRequest -Uri "https://nodejs.org/dist/$nodeVersion/$nodeArchiveName" -OutFile $nodeArchive
+          $actualHash = (Get-FileHash $nodeArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) { throw "Portable Node.js archive SHA256 mismatch." }
+
+          $nodeExtract = Join-Path $env:RUNNER_TEMP "node-portable"
+          Expand-Archive -LiteralPath $nodeArchive -DestinationPath $nodeExtract -Force
+          $nodeSource = Join-Path $nodeExtract "node-$nodeVersion-win-x64"
+          Copy-Item (Join-Path $nodeSource "node.exe") $runtimeRoot -Force
+          Get-ChildItem $nodeSource -Filter "*.dll" -File | Copy-Item -Destination $runtimeRoot -Force
+          foreach ($file in @("LICENSE", "README.md")) {
+            if (Test-Path (Join-Path $nodeSource $file)) { Copy-Item (Join-Path $nodeSource $file) (Join-Path $runtimeRoot $file) -Force }
+          }
+
+          $licenseDir = Join-Path $runtimeRoot "licenses"
+          New-Item -ItemType Directory -Force $licenseDir | Out-Null
+          $nabraPackage = Join-Path $runtimeRoot "node_modules\nabra-tts"
+          foreach ($file in @("LICENSE", "THIRD_PARTY_NOTICES.md")) {
+            $source = Join-Path $nabraPackage $file
+            if (-not (Test-Path $source)) { throw "Nabra package is missing required legal notice: $file" }
+            Copy-Item $source $licenseDir -Force
+          }
+          $ortLicense = Join-Path $runtimeRoot "node_modules\onnxruntime-web\LICENSE"
+          if (Test-Path $ortLicense) { Copy-Item $ortLicense (Join-Path $licenseDir "ONNX-RUNTIME-WEB-LICENSE.txt") -Force }
+          $nabraSourceZip = Join-Path $licenseDir "nabra-tts-source.zip"
+          Invoke-WebRequest -Uri "https://codeload.github.com/oddadmix/nabra-tts/zip/16b5281ce61993df3526740990cf845a3f3036f4" -OutFile $nabraSourceZip
+          $espeakSourceZip = Join-Path $licenseDir "espeak-ng-1.52.0-source.zip"
+          Invoke-WebRequest -Uri "https://codeload.github.com/espeak-ng/espeak-ng/zip/refs/tags/1.52.0" -OutFile $espeakSourceZip
+
+          & (Join-Path $runtimeRoot "node.exe") --version
+          if ($LASTEXITCODE -ne 0) { throw "Bundled Node.js runtime self-check failed." }
+          & (Join-Path $runtimeRoot "node.exe") --check "tools\tts\nabra_node.mjs"
+          if ($LASTEXITCODE -ne 0) { throw "Nabra Node adapter syntax check failed." }
+          if (-not (Test-Path (Join-Path $runtimeRoot "node_modules\onnxruntime-web\dist\ort-wasm-simd-threaded.wasm"))) {
+            throw "ONNX Runtime Web WASM payload is missing from the bundled runtime."
+          }
       - name: Install Qt 6.6.2 MSVC 2019 64-bit
         shell: pwsh
         run: |
@@ -212,6 +272,40 @@ jobs:
         run: cmake --build build --config Release --parallel 2
       - name: CTest
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Verify real offline Arabic TTS synthesis (Nabra)
+        shell: pwsh
+        run: |
+          $modelDir = Join-Path $env:RUNNER_TEMP "nabra-smoke-model"
+          New-Item -ItemType Directory -Force $modelDir | Out-Null
+          $revision = "6e3e5475e92ca98371b7d7f4ef977811ed5a82bd"
+          $modelUrl = "https://huggingface.co/oddadmix/Nabra-7M-Distill-ONNX/resolve/$revision/onnx/model_fp16.onnx"
+          $voiceUrl = "https://huggingface.co/oddadmix/Nabra-7M-Distill-ONNX/resolve/$revision/voices/af_msa.bin"
+          $modelPath = Join-Path $modelDir "model_fp16.onnx"
+          $voicePath = Join-Path $modelDir "af_msa.bin"
+          Invoke-WebRequest -Uri $modelUrl -OutFile $modelPath
+          Invoke-WebRequest -Uri $voiceUrl -OutFile $voicePath
+          $modelHash = (Get-FileHash $modelPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $voiceHash = (Get-FileHash $voicePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($modelHash -ne "cafb38ee0d39629c1e228fd7f120bb8dbec896342880f3ac8318cfc10e3f19ff") { throw "Nabra model SHA256 mismatch in CI." }
+          if ($voiceHash -ne "129d447a7c9bdce1d5b6cb5ecb789bbfd9f427b7775131a97dfa5638583b3b92") { throw "Nabra voice SHA256 mismatch in CI." }
+
+          $plan = @{
+            schema_version = "3.1"
+            style_id = "bold_quote"
+            scenes = @(
+              @{ type = "hook"; text = "مَرْحَبًا بِكُمْ"; emphasis = @(); anim = "pop" },
+              @{ type = "cta"; text = "شُكْرًا لِمُتَابَعَتِكُمْ"; emphasis = @(); anim = "slideUp" }
+            )
+          } | ConvertTo-Json -Depth 8
+          $planPath = Join-Path $env:RUNNER_TEMP "nabra-smoke-plan.json"
+          $outputPath = Join-Path $env:RUNNER_TEMP "nabra-smoke.wav"
+          Set-Content -Path $planPath -Value $plan -Encoding utf8
+          $node = Join-Path $env:RUNNER_TEMP "tts-runtime\node.exe"
+          & $node "tools\tts\nabra_node.mjs" --runtime-dir (Join-Path $env:RUNNER_TEMP "tts-runtime") --scene-plan $planPath --model-dir $modelDir --output $outputPath --duration 20 --gap-ms 250
+          if ($LASTEXITCODE -ne 0) { throw "Nabra offline synthesis failed in CI: exit $LASTEXITCODE" }
+          if (-not (Test-Path $outputPath -PathType Leaf)) { throw "Nabra did not create a WAV file." }
+          python -c "import pathlib,struct,sys; p=pathlib.Path(sys.argv[1]); b=p.read_bytes(); assert b[:4]==b'RIFF' and b[8:12]==b'WAVE'; assert struct.unpack_from('<I',b,24)[0]==24000; assert struct.unpack_from('<H',b,22)[0]==1; assert len(b)>24000*20; print('Nabra CI speech WAV: PASS',len(b),'bytes')" $outputPath
+          if ($LASTEXITCODE -ne 0) { throw "Nabra WAV structure/duration validation failed." }
       - name: Deploy Qt and stage app
         shell: pwsh
         run: |
@@ -226,6 +320,9 @@ jobs:
           Copy-Item desktop\resources\* "$env:RUNNER_TEMP\deploy\resources\" -Force
           Copy-Item LICENSES\*.md "$env:RUNNER_TEMP\deploy\licenses\"
           Copy-Item LICENSES\THIRD_PARTY_NOTICES.txt "$env:RUNNER_TEMP\deploy\licenses\"
+          Copy-Item "$env:RUNNER_TEMP\tts-runtime" "$env:RUNNER_TEMP\deploy\tts-runtime" -Recurse -Force
+          Copy-Item "tools\tts\nabra_node.mjs" "$env:RUNNER_TEMP\deploy\resources\nabra_node.mjs" -Force
+          Copy-Item "$env:RUNNER_TEMP\tts-runtime\licenses\*" "$env:RUNNER_TEMP\deploy\licenses\" -Force
       - name: Verify staged app and OpenH264 encoder
         shell: pwsh
         run: |

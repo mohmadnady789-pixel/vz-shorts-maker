@@ -12,10 +12,10 @@ VZ Shorts Maker creates vertical 9:16 MP4 videos from a style pack, a title, and
 ## Product rules
 
 - One shared C++17 `core/` is the source of truth for Desktop and Android.
-- Windows Desktop: Qt Widgets + QPainter + FFmpeg.
+- Windows Desktop: Qt Widgets + QPainter + FFmpeg + local Nabra-7M Distill TTS (Node.js/ONNX Runtime Web WASM).
 - Android: Kotlin/Compose + JNI to the same core; Canvas/Skia + FFmpeg mobile.
 - Local-only scene planning: Qwen2.5 1.5B/3B Instruct GGUF Q4_K_M through llama.cpp. If the model returns invalid output twice, deterministic Rule-Based planning is mandatory.
-- Audio policy: local voice TTS + procedural SFX only. VZ Shorts Maker never generates or mixes music; users may add music in the publishing platform.
+- Audio policy: local Arabic Nabra TTS + procedural SFX only. VZ Shorts Maker never generates or mixes music; users may add music in the publishing platform.
 - No OpenAI, Anthropic, Gemini, or other remote generation APIs at runtime.
 - Cloudflare is optional and limited to updates and explicitly consented JSON training uploads. User video, audio, and images never upload.
 - Never commit model weights, secrets, signing keys, or user datasets.
@@ -24,7 +24,7 @@ VZ Shorts Maker creates vertical 9:16 MP4 videos from a style pack, a title, and
 
 The current source includes a shared C++17 Core, ScenePlan Schema v3.1, ten procedural StylePacks, a procedural illustration registry, deterministic rule-based fallback, CLI renderer, local SILMA adapter integration, and validation/test harnesses.
 
-The CLI can render 1080×1920/30 procedural MP4s with captions and non-tonal whoosh/click SFX. Production rendering requires local Arabic speech (`--voice-reference` with a licensed local reference or `--voice-wav`); `--sfx-preview` is test-only and never silently replaces TTS. SILMA v1 is reference-audio-conditioned, so no default speaker recording is bundled. The exact weights and speaker sample must be installed locally and rights-cleared. Qwen inference, full production Qt/Android UI, encrypted model containers and commercial packaging remain separate release gates.
+The CLI can render 1080×1920/30 procedural MP4s with captions and non-tonal whoosh/click SFX. Production rendering requires local Arabic speech (`--voice-reference` with a licensed local reference or `--voice-wav`); `--sfx-preview` is test-only and never silently replaces TTS. The Windows Desktop default is Nabra-7M Distill FP16 ONNX, downloaded on demand from Settings and used locally through a bundled Node.js/ONNX Runtime Web WASM runtime. Its model weights are not inside Setup; the user downloads them once. The default voice is one fixed MSA voice, and Arabic diacritics improve pronunciation. Qwen inference, full production Qt/Android UI, encrypted model containers and commercial packaging remain separate release gates.
 
 ## Build locally
 

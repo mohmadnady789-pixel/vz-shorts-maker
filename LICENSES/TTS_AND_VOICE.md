@@ -1,35 +1,28 @@
-# SILMA TTS v1 and local voice reference — license register
+# Arabic TTS model and runtime license register
 
-## Engine and model weights
+## Nabra-7M Distill ONNX model
 
-| Component | Upstream status | VZID release treatment |
-|---|---|---|
-| SILMA TTS v1 source code | MIT, as stated by the upstream repository | Pin exact commit/release; retain MIT notice and third-party notices |
-| SILMA TTS v1 model weights | Apache-2.0, as stated by the upstream repository | Pin exact model files and SHA-256; include Apache-2.0 text and notices |
-| Default reference audio in upstream examples | Explicitly demo-only / non-commercial | Prohibited in commercial VZID output |
-| Commercial SILMA reference voice sample | Upstream README permits reference-only use for commercial SILMA v1 use cases; all other uses prohibited | Not bundled. Verify current terms and retain the exact source notice if selected |
-| User-owned / licensed speaker reference | Rights depend on speaker and recording authorization | Require explicit documented consent and a verified license/right of use; local-only processing |
+- Model: https://huggingface.co/oddadmix/Nabra-7M-Distill-ONNX
+- Model family: Nabra-7M-Distill, Arabic Modern Standard Arabic (MSA), fixed voice embedding.
+- Model license declared upstream: Apache-2.0.
+- Pinned source revision: 6e3e5475e92ca98371b7d7f4ef977811ed5a82bd.
+- FP16 ONNX SHA-256: cafb38ee0d39629c1e228fd7f120bb8dbec896342880f3ac8318cfc10e3f19ff.
+- Voice pack SHA-256: 129d447a7c9bdce1d5b6cb5ecb789bbfd9f427b7775131a97dfa5638583b3b92.
+- Both files are downloaded only after an explicit user action and validated before installation. No reference voice or voice-cloning sample is used.
 
-Upstream references:
-- https://github.com/SILMA-AI/silma-tts
-- https://huggingface.co/silma-ai/silma-tts
-- https://pypi.org/project/silma-tts/
+## Runtime
 
-The upstream Python API uses `SilmaTTS().infer(ref_file, ref_text, gen_text, file_wave, seed, speed)`. SILMA v1 is therefore reference-audio-conditioned; it does not provide a generic unconditioned speaker alias named `ar_msa_default`. In VZ StylePacks, `ar_msa_default` is a configured profile alias whose reference file must be installed locally and licensed. It is not a bundled or silently substituted voice.
+- Nabra TTS JavaScript package: https://github.com/oddadmix/nabra-tts — Apache-2.0 package license.
+- ONNX Runtime Web: https://github.com/microsoft/onnxruntime — MIT.
+- Node.js portable runtime: https://nodejs.org — Node.js license and notices are included in the installer.
+- Third-party notices from the exact Nabra package and source archives are included in tts-runtime/licenses.
 
-## Offline and asset policy
+Important: the upstream Nabra package's third-party notice identifies embedded eSpeak NG 1.52.0 and phonemizer-derived code under GPL-3.0-or-later, in addition to its Apache-2.0 and MIT components. The VZ desktop package therefore includes the package's full third-party notice and corresponding source archives for the Nabra source and eSpeak NG 1.52.0 in tts-runtime/licenses. Review those files before redistributing a modified runtime; the Apache label on the model does not relicense embedded GPL components.
 
-- `tools/tts/silma_local.py` requires a local reference WAV/FLAC/OGG and local model installation/cache.
-- Hugging Face offline environment flags are forced, and Python socket connection methods are blocked before loading SILMA.
-- No image, voice sample, music, or SFX file is bundled by the StylePack amendment.
-- The renderer synthesizes whoosh/click from filtered noise and uses procedural vector illustrations.
-- The normal render command fails if speech audio is not supplied; `--sfx-preview` is a test-only exception clearly marked in MP4 metadata.
+## Usage limits
 
-## Release checklist
+Nabra-7M Distill currently provides one fixed MSA voice. It is not Egyptian or another dialect checkpoint and it does not clone a user's voice. Diacritics improve pronunciation. Dialect checkpoints are not enabled until the exact weights, dataset rights, model card terms, package dependencies and redistribution requirements are individually checked.
 
-Before commercial release, pin the exact SILMA package version, repository commit, weights and their SHA-256 values; include MIT and Apache notices; verify every dependency; secure a commercial/consented reference voice; record the transcript, speaker authorization, voice file hash and reviewer; test Arabic pronunciation and loudness on supported Windows hardware; and keep all inference local. This document is a review record, not a blanket approval of every voice file or future SILMA release.
+## Previous SILMA integration candidate
 
-
-## Windows built-in speech (Desktop Lite)
-
-The Windows desktop shell may use System.Speech/SAPI only when the end user has an Arabic voice installed in Windows. VZ Shorts Maker does not redistribute Windows voice binaries or recordings; the voice package remains part of the user's Windows installation and is governed by the applicable Microsoft/Windows terms. No network API or automatic voice download is used. The app must not imply that every Windows installation includes an Arabic voice.
+SILMA TTS v1 remains a separate optional adapter under tools/tts/silma_local.py. It is reference-audio-conditioned and is not the desktop default. No upstream demo reference recording is bundled. Any reference audio must be locally supplied by a speaker with documented consent and commercial usage rights.

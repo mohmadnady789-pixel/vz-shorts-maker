@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "nabra-tts": "0.1.0",
+    "nabra-tts": "file:./nabra-tts-package",
     "onnxruntime-web": "1.30.0"
   },
   "overrides": {

@@ -36,11 +36,36 @@ jobs:
         run: |
           $runtimeRoot = Join-Path $env:RUNNER_TEMP "tts-runtime"
           New-Item -ItemType Directory -Force $runtimeRoot | Out-Null
-          Push-Location "tools\tts\runtime"
+
+          # The upstream Nabra source repository is pinned. Its npm package is
+          # not published on the public npm registry, so build its CJS/ESM dist.
+          $nabraSource = Join-Path $env:RUNNER_TEMP "nabra-tts-source"
+          git clone --filter=blob:none https://github.com/oddadmix/nabra-tts.git $nabraSource
+          if ($LASTEXITCODE -ne 0) { throw "Could not clone the pinned Nabra TTS source repository." }
+          git -C $nabraSource checkout --detach 16b5281ce61993df3526740990cf845a3f3036f4
+          if ($LASTEXITCODE -ne 0) { throw "Could not checkout the pinned Nabra TTS source commit." }
+          Push-Location $nabraSource
+          try {
+            npm install --no-audit --no-fund
+            if ($LASTEXITCODE -ne 0) { throw "Nabra source dependency installation failed: exit $LASTEXITCODE" }
+            npm run build
+            if ($LASTEXITCODE -ne 0) { throw "Nabra TypeScript bundle build failed: exit $LASTEXITCODE" }
+            $nabraPackage = Join-Path $runtimeRoot "nabra-tts-package"
+            New-Item -ItemType Directory -Force $nabraPackage | Out-Null
+            Copy-Item "dist" $nabraPackage -Recurse -Force
+            foreach ($file in @("package.json", "LICENSE", "THIRD_PARTY_NOTICES.md")) {
+              if (-not (Test-Path $file)) { throw "Nabra source is missing required runtime/legal file: $file" }
+              Copy-Item $file $nabraPackage -Force
+            }
+          } finally {
+            Pop-Location
+          }
+
+          Copy-Item "tools\tts\runtime\package.json" (Join-Path $runtimeRoot "package.json") -Force
+          Push-Location $runtimeRoot
           try {
             npm install --omit=dev --no-audit --no-fund --ignore-scripts
-            if ($LASTEXITCODE -ne 0) { throw "Nabra TTS runtime npm install failed: exit $LASTEXITCODE" }
-            Copy-Item "node_modules" (Join-Path $runtimeRoot "node_modules") -Recurse -Force
+            if ($LASTEXITCODE -ne 0) { throw "Portable Nabra/ONNX runtime installation failed: exit $LASTEXITCODE" }
           } finally {
             Pop-Location
           }

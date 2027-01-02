@@ -1,7 +1,7 @@
 set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.6 REQUIRED COMPONENTS Widgets Network)
 
-add_executable(vz-shorts-desktop WIN32
+add_executable(vz-shorts-desktop
   src/main.cpp
   src/main_window.cpp src/main_window.hpp
   src/style_gallery.cpp src/style_gallery.hpp
@@ -14,7 +14,7 @@ add_executable(vz-shorts-desktop WIN32
   resources/resources.qrc
   ${VZ_DESKTOP_MOC_SOURCES}
 )
-set_target_properties(vz-shorts-desktop PROPERTIES OUTPUT_NAME "vz-shorts" AUTOMOC OFF)
+set_target_properties(vz-shorts-desktop PROPERTIES OUTPUT_NAME "vz-shorts" AUTOMOC OFF WIN32_EXECUTABLE ON)
 target_link_libraries(vz-shorts-desktop PRIVATE vz_core Qt6::Widgets Qt6::Network)
 target_compile_features(vz-shorts-desktop PRIVATE cxx_std_17)
 set(VZ_APP_VERSION "${PROJECT_VERSION}" CACHE STRING "Version reported by the desktop updater")

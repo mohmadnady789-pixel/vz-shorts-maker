@@ -59,6 +59,33 @@ jobs:
           if (-not $tsupText.Contains("path: resolve(args.resolveDir")) { throw "Nabra Windows path fix was not applied." }
           [IO.File]::WriteAllText($tsupConfig, $tsupText, [Text.UTF8Encoding]::new($false))
 
+          # Nabra is configured to use the CPU/WASM provider only.
+          $enginePath = Join-Path $nabraSource "src\\engine.ts"
+          $engineText = [IO.File]::ReadAllText($enginePath)
+          $engineImport = "import * as ort from 'onnxruntime-web';"
+          $engineImportWasm = "import * as ort from 'onnxruntime-web/wasm';"
+          if (-not $engineText.Contains($engineImport)) { throw "Nabra engine ONNX import anchor not found." }
+          $engineText = $engineText.Replace($engineImport, $engineImportWasm)
+          [IO.File]::WriteAllText($enginePath, $engineText, [Text.UTF8Encoding]::new($false))
+
+          $typesPath = Join-Path $nabraSource "src\\types.ts"
+          $typesText = [IO.File]::ReadAllText($typesPath)
+          $typesAnchor = "export interface LoadOptions {"
+          if (-not $typesText.Contains($typesAnchor)) { throw "Nabra LoadOptions interface anchor not found." }
+          $wasmType = "export interface WasmPaths { mjs?: string; wasm?: string; }" + [Environment]::NewLine + [Environment]::NewLine + $typesAnchor
+          $typesText = $typesText.Replace($typesAnchor, $wasmType)
+          $typesText = $typesText.Replace("wasmPaths?: string;", "wasmPaths?: string | WasmPaths;")
+          if (-not $typesText.Contains("wasmPaths?: string | WasmPaths;")) { throw "Nabra WASM path type update failed." }
+          [IO.File]::WriteAllText($typesPath, $typesText, [Text.UTF8Encoding]::new($false))
+
+          $ttsPath = Join-Path $nabraSource "src\\tts.ts"
+          $ttsText = [IO.File]::ReadAllText($ttsPath)
+          $oldWasmResolve = "wasmPaths: options.wasmPaths && new URL(options.wasmPaths, globalThis.location?.href).href,"
+          $newWasmResolve = "wasmPaths: typeof options.wasmPaths === 'string' ? new URL(options.wasmPaths, globalThis.location?.href).href : options.wasmPaths,"
+          if (-not $ttsText.Contains($oldWasmResolve)) { throw "Nabra TTS WASM path normalization anchor not found." }
+          $ttsText = $ttsText.Replace($oldWasmResolve, $newWasmResolve)
+          [IO.File]::WriteAllText($ttsPath, $ttsText, [Text.UTF8Encoding]::new($false))
+
           Push-Location $nabraSource
           try {
             npm install --no-audit --no-fund
@@ -126,14 +153,9 @@ jobs:
           & (Join-Path $runtimeRoot "node.exe") --check "tools\tts\nabra_node.mjs"
           if ($LASTEXITCODE -ne 0) { throw "Nabra Node adapter syntax check failed." }
           $ortDist = Join-Path $runtimeRoot "node_modules\onnxruntime-web\dist"
-          foreach ($asset in @(
-            "ort-wasm-simd-threaded.mjs",
-            "ort-wasm-simd-threaded.wasm",
-            "ort-wasm-simd-threaded.jsep.mjs",
-            "ort-wasm-simd-threaded.jsep.wasm"
-          )) {
+          foreach ($asset in @("ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm")) {
             if (-not (Test-Path (Join-Path $ortDist $asset) -PathType Leaf)) {
-              throw "Required local ONNX Runtime WASM asset is missing: $asset"
+              throw "Required local WASM-only ONNX Runtime asset is missing: $asset"
             }
           }
       - name: Install Qt 6.6.2 MSVC 2019 64-bit

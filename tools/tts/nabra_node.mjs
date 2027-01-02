@@ -4,7 +4,7 @@ import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { access, readFile, stat, writeFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { dirname, join, resolve, sep } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 const MODEL_SHA256 = 'cafb38ee0d39629c1e228fd7f120bb8dbec896342880f3ac8318cfc10e3f19ff';
 const VOICE_SHA256 = '129d447a7c9bdce1d5b6cb5ecb789bbfd9f427b7775131a97dfa5638583b3b92';
@@ -133,15 +133,19 @@ async function main() {
   let tts;
   try {
     console.log('Loading Nabra FP16 on local CPU/WASM...');
+    const wasmPaths = {
+      // ONNX Runtime dynamically imports this ESM module; Node requires file: or data: URLs.
+      mjs: pathToFileURL(join(wasmDir, 'ort-wasm-simd-threaded.mjs')).href,
+      // Emscripten's Node loader reads the .wasm binary from this native filesystem path.
+      wasm: join(wasmDir, 'ort-wasm-simd-threaded.wasm')
+    };
     tts = await NabraTTS.load({
       dtype: 'fp16',
       device: 'wasm',
       worker: false,
       modelUrl: localBase + '/model.onnx',
       voiceUrl: localBase + '/voice.bin',
-      // Node's default ESM loader accepts file:/data: module URLs, not HTTP.
-      // Keep ONNX's WASM .mjs and .wasm next to the pinned local runtime.
-      wasmPaths: pathToFileURL(wasmDir + sep).href,
+      wasmPaths,
       cache: false,
       numThreads: 1,
       normalize: false

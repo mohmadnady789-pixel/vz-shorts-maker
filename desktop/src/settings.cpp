@@ -27,7 +27,7 @@
 namespace VZ {
 namespace {
 const QString kLatestReleaseApi =
-    QStringLiteral("https://api.github.com/repos/mohmadnady-pixel/vz-shorts-maker/releases/latest");
+    QStringLiteral("https://api.github.com/repos/mohmadnady789-pixel/vz-shorts-maker/releases/latest");
 const QString kPatchName = QStringLiteral("VZ-Shorts-Maker-Update.zip");
 const QString kChecksumsName = QStringLiteral("SHA256SUMS.txt");
 const qint64 kMaximumPatchBytes = 300LL * 1024LL * 1024LL;
@@ -37,7 +37,6 @@ QNetworkRequest makeRequest(const QUrl &url) {
     request.setRawHeader("Accept", "application/vnd.github+json");
     request.setRawHeader("User-Agent", "VZ-Shorts-Maker-Updater");
     request.setRawHeader("X-GitHub-Api-Version", "2022-11-28");
-    request.setTransferTimeout(60000);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     return request;
@@ -103,7 +102,7 @@ try {
     }
 
     foreach ($file in $payloadFiles) {
-        $relative = [IO.Path]::GetRelativePath($stage, $file.FullName).Replace('/', '\')
+        $relative = $file.FullName.Substring($stage.Length + 1)
         if ($relative -match '(^|\\)\.\.(\\|$)') {
             throw 'Unsafe relative path found in update package.'
         }
@@ -127,7 +126,7 @@ try {
 
     New-Item -ItemType Directory -Path $backup -Force | Out-Null
     foreach ($file in $payloadFiles) {
-        $relative = [IO.Path]::GetRelativePath($stage, $file.FullName)
+        $relative = $file.FullName.Substring($stage.Length + 1)
         $destination = Join-Path $InstallDir $relative
         $destinationFolder = Split-Path -Parent $destination
         New-Item -ItemType Directory -Path $destinationFolder -Force | Out-Null

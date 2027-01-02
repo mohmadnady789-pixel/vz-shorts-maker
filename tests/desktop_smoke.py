@@ -1,7 +1,14 @@
-import pathlib,subprocess,sys
+import pathlib,struct,subprocess,sys
 
 exe=pathlib.Path(sys.argv[1]);root=pathlib.Path(sys.argv[2])
 assert exe.exists(),f"missing {exe}"
+pe = exe.read_bytes()
+if pe[:2] == b"MZ":
+    pe_offset = struct.unpack_from("<I", pe, 0x3C)[0]
+    assert pe[pe_offset:pe_offset + 4] == b"PE\0\0", "invalid Windows executable signature"
+    optional_header = pe_offset + 24
+    subsystem = struct.unpack_from("<H", pe, optional_header + 68)[0]
+    assert subsystem == 2, f"desktop executable must use WINDOWS_GUI subsystem (2), got {subsystem}"
 p=subprocess.run([str(exe),"--self-test"],capture_output=True,text=True,timeout=20)
 assert p.returncode==0,(p.stdout,p.stderr)
 assert len(list((root/"styles").glob("*.json")))==10

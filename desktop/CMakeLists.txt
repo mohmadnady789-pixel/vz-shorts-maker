@@ -1,7 +1,7 @@
 set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.6 REQUIRED COMPONENTS Widgets Network)
 
-add_executable(vz-shorts-desktop
+add_executable(vz-shorts-desktop WIN32
   src/main.cpp
   src/main_window.cpp src/main_window.hpp
   src/style_gallery.cpp src/style_gallery.hpp

@@ -40,6 +40,8 @@ tts_source = tts_script.read_text(encoding="utf-8")
 assert "device: 'wasm'" in tts_source and "worker: false" in tts_source, "Nabra must use local CPU/WASM inference"
 assert "Network access is disabled during local Nabra synthesis" in tts_source, "Nabra inference must block remote network requests"
 assert "MODEL_SHA256" in tts_source and "VOICE_SHA256" in tts_source, "Nabra assets must be integrity-checked"
+assert "pathToFileURL" in tts_source and "await import(nabraEntry)" in tts_source, "Nabra must load its ESM entry because the upstream CJS build uses import.meta"
+assert "packageRequire('nabra-tts')" not in tts_source, "Nabra CommonJS loading regresses the import.meta failure"
 assert "Nabra offline Arabic TTS: PASS" in tts_source, "Nabra adapter must validate real WAV output"
 core = (root/"core/src/renderer.cpp").read_text(encoding="utf-8")
 assert "cancel_requested" in core, "renderer must support worker cancellation"

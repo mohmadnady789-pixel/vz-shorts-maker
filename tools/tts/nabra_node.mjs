@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { access, readFile, stat, writeFile, mkdir } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 
 const MODEL_SHA256 = 'cafb38ee0d39629c1e228fd7f120bb8dbec896342880f3ac8318cfc10e3f19ff';
@@ -85,8 +85,10 @@ async function main() {
     }
   }
 
-  const packageRequire = createRequire(join(runtimeDir, 'package.json'));
-  const NabraTTS = packageRequire('nabra-tts').NabraTTS;
+  // Load the ESM entry explicitly. The upstream CommonJS build contains an
+  // espeak bundle that uses import.meta.url and therefore cannot run via require().
+  const nabraEntry = pathToFileURL(join(runtimeDir, 'node_modules', 'nabra-tts', 'dist', 'index.js')).href;
+  const { NabraTTS } = await import(nabraEntry);
   const wasmDir = resolve(runtimeDir, 'node_modules', 'onnxruntime-web', 'dist');
   const localFiles = new Map([['/model.onnx', modelPath], ['/voice.bin', voicePath]]);
   const server = createServer(async (request, response) => {

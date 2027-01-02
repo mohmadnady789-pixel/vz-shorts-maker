@@ -6,6 +6,10 @@
 #include <QStandardPaths>
 #include <QTextStream>
 
+#ifndef VZ_APP_VERSION
+#define VZ_APP_VERSION "0.1.0"
+#endif
+
 int main(int argc,char **argv){
  if(argc>1&&QString::fromLocal8Bit(argv[1])=="--self-test")return 0;
  if(argc>1&&QString::fromLocal8Bit(argv[1])=="--verify-install"){
@@ -63,5 +67,6 @@ int main(int argc,char **argv){
  QApplication app(argc,argv);
  QCoreApplication::setOrganizationName("VZID");
  QCoreApplication::setApplicationName("VZ Shorts Maker");
+ QCoreApplication::setApplicationVersion(QStringLiteral(VZ_APP_VERSION));
  VZ::MainWindow w;w.show();return app.exec();
 }

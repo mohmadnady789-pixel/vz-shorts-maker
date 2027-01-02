@@ -17,7 +17,7 @@ assert "WIN32_EXECUTABLE ON" in desktop_cmake, "Windows desktop app must use GUI
 desktop_sources = {x.name:x.read_text(encoding="utf-8") for x in (root/"desktop/src").glob("*") if x.is_file()}
 src="\n".join(desktop_sources.values())
 assert "libx264" not in src.lower()
-assert "QNetworkAccessManager" not in "\n".join(value for name, value in desktop_sources.items() if name != "settings.cpp"), "outbound network access is limited to the manual updater settings page"
+assert "QNetworkAccessManager" not in "\n".join(value for name, value in desktop_sources.items() if name not in {"settings.cpp", "settings.hpp"}), "outbound network access is limited to the manual updater/model-download settings page"
 assert "QNetworkAccessManager" in desktop_sources["settings.cpp"], "manual updater needs the Qt network manager"
 assert "System.Speech" not in src, "Windows SAPI must not be the default Arabic voice"
 assert 'voiceButton->setEnabled(useWav)' in desktop_sources["editor_form.cpp"], "WAV picker must only be enabled in WAV mode"

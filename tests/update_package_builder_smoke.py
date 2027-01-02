@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 import tempfile
 import zipfile
+
+# Running this file directly sets sys.path[0] to tests/, so add the repository root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.release.create_update_package import (
     EXPECTED_STYLEPACKS,

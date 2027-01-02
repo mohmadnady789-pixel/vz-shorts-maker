@@ -2,6 +2,8 @@
 
 ## 0.1.1 — desktop update support and M2 usability fixes
 
+- Built the Windows desktop executable as a GUI-subsystem application so normal launches do not show a command prompt.
+
 - Added a user-triggered GitHub Releases update check in Settings; no background polling or telemetry is used.
 - Added SHA256-verified incremental update archives containing the app executable, styles, UI resources, and license notices while excluding FFmpeg and Qt runtimes.
 - Added a post-exit update helper with an allowlisted payload, per-user/per-machine permission handling, and best-effort rollback.

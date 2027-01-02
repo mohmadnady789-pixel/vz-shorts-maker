@@ -70,7 +70,7 @@
         "mode": { "const": "voice_with_sfx" },
         "sfx_allowed": { "const": ["whoosh", "click"] }, "sfx_tonal": { "const": false },
         "gap_between_scenes_ms": { "type": "integer", "minimum": 0, "maximum": 2000 },
-        "tts_engine": { "const": "silma" }, "tts_voice": { "const": "ar_msa_default" }, "tts_speed": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "tts_engine": { "const": "nabra" }, "tts_voice": { "const": "ar_msa_default" }, "tts_speed": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
         "loudness": { "type": "object", "additionalProperties": false, "required": ["target_lufs", "true_peak_db"], "properties": { "target_lufs": { "const": -14 }, "true_peak_db": { "const": -1 } } }
       }
     },

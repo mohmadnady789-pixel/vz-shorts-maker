@@ -21,7 +21,7 @@ assert "QNetworkAccessManager" not in "\n".join(value for name, value in desktop
 assert "QNetworkAccessManager" in desktop_sources["settings.cpp"], "manual updater needs the Qt network manager"
 assert "System.Speech" not in src, "Windows SAPI must not be the default Arabic voice"
 assert 'voiceButton->setEnabled(useWav)' in desktop_sources["editor_form.cpp"], "WAV picker must only be enabled in WAV mode"
-assert "ملف WAV غير مستخدم في هذا الوضع" in desktop_sources["editor_form.cpp"], "SAPI mode must explain that the selected WAV is ignored"
+assert "Nabra-7M Distill" in desktop_sources["editor_form.cpp"] and "نموذج الصوت غير مثبت" in desktop_sources["editor_form.cpp"], "Editor must explain the local Nabra model/download requirement"
 assert 'voiceMode_->addItem("الصوت العربي العصبي — فصحى (Nabra)", "nabra")' in desktop_sources["editor_form.cpp"], "Nabra must be the default Arabic voice option"
 assert "model_fp16.onnx" in desktop_sources["editor_form.cpp"], "Editor must require the downloaded Nabra model"
 assert "nabra_node.mjs" in desktop_sources["render_worker.cpp"], "Desktop worker must invoke the local Nabra runtime"

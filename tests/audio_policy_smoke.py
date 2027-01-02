@@ -43,7 +43,7 @@ def main() -> int:
         assert audio["mode"] == "voice_with_sfx", style_path
         assert audio["sfx_allowed"] == ["whoosh", "click"], style_path
         assert audio["sfx_tonal"] is False, style_path
-        assert audio["tts_engine"] == "silma" and audio["tts_voice"] == "ar_msa_default", style_path
+        assert audio["tts_engine"] == "nabra" and audio["tts_voice"] == "ar_msa_default", style_path
         assert audio["loudness"] == {"target_lufs": -14, "true_peak_db": -1}, style_path
         assert style["layout"]["caption_box"]["enabled"] is True, style_path
         assert style["assets_policy"]["allow_music"] is False and style["assets_policy"]["allow_external_assets"] is False, style_path

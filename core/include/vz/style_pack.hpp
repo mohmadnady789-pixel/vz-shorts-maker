@@ -64,7 +64,7 @@ struct StylePack {
     std::vector<std::string> sfx_allowed;
     bool sfx_tonal = false;
     int gap_between_scenes_ms = 250;
-    std::string tts_engine = "silma";
+    std::string tts_engine = "nabra";
     std::string tts_voice = "ar_msa_default";
     double tts_speed = 1.0;
     LoudnessStyle loudness;

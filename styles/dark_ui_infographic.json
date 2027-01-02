@@ -56,7 +56,7 @@
     ],
     "sfx_tonal": false,
     "gap_between_scenes_ms": 300,
-    "tts_engine": "silma",
+    "tts_engine": "nabra",
     "tts_voice": "ar_msa_default",
     "tts_speed": 1.0,
     "loudness": {

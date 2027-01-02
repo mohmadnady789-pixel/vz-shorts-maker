@@ -23,7 +23,7 @@ A StylePack is data-only JSON under `styles/`. Each pack selects one trusted, co
 - `theme`: `bg`, `bg_alt`, `text`, `accent`, `highlight`, `danger`, `font_family`.
 - `layout`: margins, title/body sizes, alignment, and an enabled bottom `caption_box`.
 - `rules`: hook type/word limit, card word limit/count range, scene bounds, CTA, emphasis hints.
-- `audio`: `mode=voice_with_sfx`, `sfx_allowed=[whoosh,click]`, `sfx_tonal=false`, local `tts_engine=silma`, voice profile alias `ar_msa_default`, speed, scene gap, and loudness target.
+- `audio`: `mode=voice_with_sfx`, `sfx_allowed=[whoosh,click]`, `sfx_tonal=false`, local `tts_engine=nabra`, voice profile alias `ar_msa_default`, speed, scene gap, and loudness target.
 - `assets_policy`: procedural-only; no stills, B-roll, external assets, facial characters, music or tonal SFX.
 - `scene_types`: exactly `hook`, `card`, `highlight`, `cta`.
 - `renderer`: one of the ten IDs in the table above.
@@ -36,7 +36,7 @@ A StylePack is data-only JSON under `styles/`. Each pack selects one trusted, co
 
 ## Audio and assets policy
 
-VZ Shorts Maker never generates or mixes music. Generated sound effects are deterministic procedural non-tonal noise cues limited to `whoosh` and `click`. Spoken audio is local SILMA TTS only when the exact model and a licensed reference-voice recording are installed on-device. No reference WAV or sound-effect library is included in the application package. See `docs/AUDIO.md` and `LICENSES/TTS_AND_VOICE.md` for the important SILMA reference-voice limitation.
+VZ Shorts Maker never generates or mixes music. Generated sound effects are deterministic procedural non-tonal noise cues limited to `whoosh` and `click`. The Windows Desktop default is local Nabra-7M Distill MSA TTS. The FP16 ONNX model and fixed voice pack are downloaded on demand from Settings, verified against pinned SHA-256 hashes, then used offline with the bundled Node.js and ONNX Runtime Web WASM runtime. The one default Nabra voice is not a dialect voice and does not perform voice cloning. Optional SILMA reference-audio experiments remain separate and are not the default voice. See `docs/AUDIO.md` and `LICENSES/TTS_AND_VOICE.md` for model and runtime license details.
 
 No external image/audio asset may be opened by the renderer. All illustrations are drawn from the vector registry. Characters, when explicitly requested, may only be faceless silhouettes or geometric nodes; no eyes, facial features or photorealistic bodies.
 

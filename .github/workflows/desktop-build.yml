@@ -44,10 +44,24 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Could not clone the pinned Nabra TTS source repository." }
           git -C $nabraSource checkout --detach 16b5281ce61993df3526740990cf845a3f3036f4
           if ($LASTEXITCODE -ne 0) { throw "Could not checkout the pinned Nabra TTS source commit." }
+          # Fix upstream inline-worker URL resolution for Windows drive-letter paths.
+          $tsupConfig = Join-Path $nabraSource "tsup.config.ts"
+          $tsupText = [IO.File]::ReadAllText($tsupConfig)
+          $oldImport = "import { build } from 'esbuild';"
+          $newImport = $oldImport + [Environment]::NewLine + "import { resolve } from 'node:path';"
+          if (-not $tsupText.Contains("import { resolve } from 'node:path';")) {
+            $tsupText = $tsupText.Replace($oldImport, $newImport)
+          }
+          $oldResolve = '      path: new URL(args.path.slice(''inline-worker:''.length) + ''.ts'', `file://${args.resolveDir}/`).pathname,'
+          $newResolve = '      path: resolve(args.resolveDir, args.path.slice(''inline-worker:''.length) + ''.ts''),'
+          if (-not $tsupText.Contains($oldResolve)) { throw "Could not find Nabra inline-worker path resolver to apply Windows fix." }
+          $tsupText = $tsupText.Replace($oldResolve, $newResolve)
+          if (-not $tsupText.Contains("path: resolve(args.resolveDir")) { throw "Nabra Windows path fix was not applied." }
+          [IO.File]::WriteAllText($tsupConfig, $tsupText, [Text.UTF8Encoding]::new($false))
+
           Push-Location $nabraSource
           try {
-            npm install --no-audit --no-fund
-            if ($LASTEXITCODE -ne 0) { throw "Nabra source dependency installation failed: exit $LASTEXITCODE" }
+            npm install --no-audit --no-fund            if ($LASTEXITCODE -ne 0) { throw "Nabra source dependency installation failed: exit $LASTEXITCODE" }
             npm run build
             if ($LASTEXITCODE -ne 0) { throw "Nabra TypeScript bundle build failed: exit $LASTEXITCODE" }
             $nabraPackage = Join-Path $runtimeRoot "nabra-tts-package"

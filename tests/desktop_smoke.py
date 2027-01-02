@@ -13,7 +13,7 @@ p=subprocess.run([str(exe),"--self-test"],capture_output=True,text=True,timeout=
 assert p.returncode==0,(p.stdout,p.stderr)
 assert len(list((root/"styles").glob("*.json")))==10
 desktop_cmake = (root/"desktop/CMakeLists.txt").read_text(encoding="utf-8")
-assert "add_executable(vz-shorts-desktop WIN32" in desktop_cmake, "Windows desktop app must use GUI subsystem (no console window)"
+assert "WIN32_EXECUTABLE ON" in desktop_cmake, "Windows desktop app must use GUI subsystem (no console window)"
 desktop_sources = {x.name:x.read_text(encoding="utf-8") for x in (root/"desktop/src").glob("*") if x.is_file()}
 src="\n".join(desktop_sources.values())
 assert "libx264" not in src.lower()

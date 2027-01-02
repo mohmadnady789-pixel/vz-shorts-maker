@@ -17,6 +17,8 @@ add_executable(vz-shorts-desktop
 set_target_properties(vz-shorts-desktop PROPERTIES OUTPUT_NAME "vz-shorts" AUTOMOC OFF)
 target_link_libraries(vz-shorts-desktop PRIVATE vz_core Qt6::Widgets Qt6::Network)
 target_compile_features(vz-shorts-desktop PRIVATE cxx_std_17)
+set(VZ_APP_VERSION "${PROJECT_VERSION}" CACHE STRING "Version reported by the desktop updater")
+target_compile_definitions(vz-shorts-desktop PRIVATE VZ_APP_VERSION="${VZ_APP_VERSION}")
 
 # Explicitly run moc for every QObject header, using the target's Qt include paths
 # and compile definitions. AUTOMOC is disabled for this target to avoid duplicates.

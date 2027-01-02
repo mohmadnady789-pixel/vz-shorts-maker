@@ -257,7 +257,15 @@ void SettingsPage::checkForUpdates() {
         checkButton_->setEnabled(true);
 
         if (networkError != QNetworkReply::NoError) {
-            updateStatus_->setText("تعذر الوصول إلى خادم التحديثات: " + networkMessage);
+            const int httpStatus =
+                reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            if (httpStatus == 404) {
+                updateStatus_->setText(
+                    "لم يتم نشر إصدار مستقر للتحديثات بعد. ستظهر التحديثات هنا "
+                    "بعد نشر أول إصدار رسمي.");
+            } else {
+                updateStatus_->setText("تعذر الوصول إلى خادم التحديثات: " + networkMessage);
+            }
             return;
         }
 

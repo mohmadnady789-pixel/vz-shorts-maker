@@ -4,7 +4,7 @@ import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { access, readFile, stat, writeFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 
 const MODEL_SHA256 = 'cafb38ee0d39629c1e228fd7f120bb8dbec896342880f3ac8318cfc10e3f19ff';
 const VOICE_SHA256 = '129d447a7c9bdce1d5b6cb5ecb789bbfd9f427b7775131a97dfa5638583b3b92';
@@ -90,19 +90,13 @@ async function main() {
   const nabraEntry = pathToFileURL(join(runtimeDir, 'node_modules', 'nabra-tts', 'dist', 'index.js')).href;
   const { NabraTTS } = await import(nabraEntry);
   const wasmDir = resolve(runtimeDir, 'node_modules', 'onnxruntime-web', 'dist');
+  // Model/voice fetch() uses this loopback-only endpoint. ONNX Runtime's
+  // ESM loader must NOT receive HTTP URLs for its WASM JavaScript module.
   const localFiles = new Map([['/model.onnx', modelPath], ['/voice.bin', voicePath]]);
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url || '/', 'http://127.0.0.1');
-      let file = localFiles.get(url.pathname);
-      if (!file && url.pathname.startsWith('/wasm/')) {
-        const name = decodeURIComponent(url.pathname.slice('/wasm/'.length));
-        if (!/^[A-Za-z0-9._-]+$/.test(name)) {
-          response.writeHead(400).end('Bad asset path');
-          return;
-        }
-        file = join(wasmDir, basename(name));
-      }
+      const file = localFiles.get(url.pathname);
       if (!file) {
         response.writeHead(404).end('Not found');
         return;
@@ -112,9 +106,8 @@ async function main() {
         response.writeHead(404).end('Not found');
         return;
       }
-      const extension = extname(file).toLowerCase();
       response.setHeader('Content-Length', String(fileInfo.size));
-      response.setHeader('Content-Type', extension === '.wasm' ? 'application/wasm' : 'application/octet-stream');
+      response.setHeader('Content-Type', 'application/octet-stream');
       createReadStream(file).pipe(response);
     } catch {
       if (!response.headersSent) response.writeHead(404);
@@ -146,7 +139,9 @@ async function main() {
       worker: false,
       modelUrl: localBase + '/model.onnx',
       voiceUrl: localBase + '/voice.bin',
-      wasmPaths: localBase + '/wasm/',
+      // Node's default ESM loader accepts file:/data: module URLs, not HTTP.
+      // Keep ONNX's WASM .mjs and .wasm next to the pinned local runtime.
+      wasmPaths: pathToFileURL(wasmDir + sep).href,
       cache: false,
       numThreads: 1,
       normalize: false

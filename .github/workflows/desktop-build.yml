@@ -125,8 +125,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Bundled Node.js runtime self-check failed." }
           & (Join-Path $runtimeRoot "node.exe") --check "tools\tts\nabra_node.mjs"
           if ($LASTEXITCODE -ne 0) { throw "Nabra Node adapter syntax check failed." }
-          if (-not (Test-Path (Join-Path $runtimeRoot "node_modules\onnxruntime-web\dist\ort-wasm-simd-threaded.wasm"))) {
-            throw "ONNX Runtime Web WASM payload is missing from the bundled runtime."
+          $ortDist = Join-Path $runtimeRoot "node_modules\onnxruntime-web\dist"
+          foreach ($asset in @(
+            "ort-wasm-simd-threaded.mjs",
+            "ort-wasm-simd-threaded.wasm",
+            "ort-wasm-simd-threaded.jsep.mjs",
+            "ort-wasm-simd-threaded.jsep.wasm"
+          )) {
+            if (-not (Test-Path (Join-Path $ortDist $asset) -PathType Leaf)) {
+              throw "Required local ONNX Runtime WASM asset is missing: $asset"
+            }
           }
       - name: Install Qt 6.6.2 MSVC 2019 64-bit
         shell: pwsh

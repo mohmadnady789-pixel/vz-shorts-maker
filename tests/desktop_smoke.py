@@ -41,6 +41,8 @@ assert "device: 'wasm'" in tts_source and "worker: false" in tts_source, "Nabra 
 assert "Network access is disabled during local Nabra synthesis" in tts_source, "Nabra inference must block remote network requests"
 assert "MODEL_SHA256" in tts_source and "VOICE_SHA256" in tts_source, "Nabra assets must be integrity-checked"
 assert "pathToFileURL" in tts_source and "await import(nabraEntry)" in tts_source, "Nabra must load its ESM entry because the upstream CJS build uses import.meta"
+assert "wasmPaths: pathToFileURL(wasmDir + sep).href" in tts_source, "ONNX WASM ESM modules must load from local file URLs under Node"
+assert "wasmPaths: localBase" not in tts_source and "localBase + '/wasm/'" not in tts_source, "Node ESM loader must not receive HTTP WASM URLs"
 assert "packageRequire('nabra-tts')" not in tts_source, "Nabra CommonJS loading regresses the import.meta failure"
 assert "Nabra offline Arabic TTS: PASS" in tts_source, "Nabra adapter must validate real WAV output"
 core = (root/"core/src/renderer.cpp").read_text(encoding="utf-8")

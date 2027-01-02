@@ -467,23 +467,19 @@ jobs:
           Write-Host "Created branded installer: $($setupInfo.FullName) ($($setupInfo.Length) bytes)"
       - name: Portable ZIP
         run: 7z a -tzip "$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip" "$env:RUNNER_TEMP\deploy\*"
+      - name: Test incremental update package allowlist
+        run: python tests/update_package_builder_smoke.py
       - name: Incremental update ZIP
         shell: pwsh
         run: |
           $deploy = (Resolve-Path "$env:RUNNER_TEMP\deploy").Path
           $patch = Join-Path $env:RUNNER_TEMP "VZ-Shorts-Maker-Update.zip"
-          if (Test-Path $patch) { Remove-Item $patch -Force }
-          Push-Location $deploy
-          try {
-            & 7z a -tzip $patch "vz-shorts.exe" "styles\*" "resources\*" "licenses\*" "LICENSE"
-            if ($LASTEXITCODE -ne 0) { throw "Incremental update ZIP failed: exit $LASTEXITCODE" }
-          } finally {
-            Pop-Location
-          }
+          python tools/release/create_update_package.py "$deploy" "$patch"
+          if ($LASTEXITCODE -ne 0) { throw "Incremental update ZIP creation failed: exit $LASTEXITCODE" }
           if (-not (Test-Path $patch -PathType Leaf)) { throw "Incremental update ZIP was not created." }
           $patchInfo = Get-Item $patch
           if ($patchInfo.Length -lt 100000) { throw "Incremental update ZIP is unexpectedly small." }
-          Write-Host "Created incremental patch: $($patchInfo.FullName) ($($patchInfo.Length) bytes)"
+          Write-Host "Created allowlisted incremental patch: $($patchInfo.FullName) ($($patchInfo.Length) bytes)"
       - name: Verify incremental update ZIP contents
         shell: pwsh
         run: |

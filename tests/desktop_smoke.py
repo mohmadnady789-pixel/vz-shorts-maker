@@ -14,6 +14,11 @@ assert 'voiceButton->setEnabled(useWav)' in desktop_sources["editor_form.cpp"], 
 assert "ملف WAV غير مستخدم في هذا الوضع" in desktop_sources["editor_form.cpp"], "SAPI mode must explain that the selected WAV is ignored"
 assert "VZ_NO_ARABIC_VOICE" in desktop_sources["render_worker.cpp"], "Windows Arabic voice absence must have a dedicated diagnostic"
 assert "Text-to-speech" in desktop_sources["render_worker.cpp"], "Arabic Windows speech installation guidance is missing"
+settings_source = desktop_sources["settings.cpp"]
+assert "releases/latest" in settings_source, "manual updater must use the latest stable GitHub release"
+assert "QCryptographicHash::Sha256" in settings_source, "update archive must be SHA256-verified before install"
+assert "VZ-Shorts-Maker-Update.zip" in settings_source, "updater must require the dedicated small patch asset"
+assert "QProcess::startDetached" in settings_source, "updater must apply files after the app exits"
 core = (root/"core/src/renderer.cpp").read_text(encoding="utf-8")
 assert "cancel_requested" in core, "renderer must support worker cancellation"
 print("Desktop smoke: PASS")

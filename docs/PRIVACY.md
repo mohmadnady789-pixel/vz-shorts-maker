@@ -8,7 +8,7 @@ The optional training contribution contains JSON planning data only (normally 2â
 - Provide a deletion request path and confirm completion.
 - Training ingestion removes direct identifiers and separates training/evaluation data.
 - Device counters and quotas must not expose one user's content to another.
-- The app must work when all network access is denied.
+- The app must work when all network access is denied. The only current desktop network action is a manual update check initiated by the user; it contacts the public GitHub Releases API and downloads a SHA256-verified application patch only after the user chooses to install it. It never includes project, video, audio, or voice content in those requests.
 
 The final UI needs a plain-language consent screen naming each JSON field, purpose, retention period, and deletion method. Update checks are separate from training consent.
 

@@ -17,6 +17,7 @@
 #include <QNetworkRequest>
 #include <QPushButton>
 #include <QProcess>
+#include <QProgressBar>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -31,6 +32,19 @@ const QString kLatestReleaseApi =
 const QString kPatchName = QStringLiteral("VZ-Shorts-Maker-Update.zip");
 const QString kChecksumsName = QStringLiteral("SHA256SUMS.txt");
 const qint64 kMaximumPatchBytes = 300LL * 1024LL * 1024LL;
+const QString kNabraRevision = QStringLiteral("6e3e5475e92ca98371b7d7f4ef977811ed5a82bd");
+const QString kNabraModelSha256 = QStringLiteral("cafb38ee0d39629c1e228fd7f120bb8dbec896342880f3ac8318cfc10e3f19ff");
+const QString kNabraVoiceSha256 = QStringLiteral("129d447a7c9bdce1d5b6cb5ecb789bbfd9f427b7775131a97dfa5638583b3b92");
+const QString kNabraModelFile = QStringLiteral("model_fp16.onnx");
+const QString kNabraVoiceFile = QStringLiteral("af_msa.bin");
+
+QString nabraModelDirectory() {
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+        .filePath("tts/models/nabra-7m");
+}
+QString sha256Hex(const QByteArray &bytes) {
+    return QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex());
+}
 
 QNetworkRequest makeRequest(const QUrl &url) {
     QNetworkRequest request(url);
@@ -209,14 +223,41 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
     updateLayout->addLayout(buttons);
     layout->addWidget(updates);
 
+    auto *voiceModels = new QGroupBox("محركات الصوت العربية", this);
+    auto *voiceModelLayout = new QVBoxLayout(voiceModels);
+    nabraModelStatus_ = new QLabel(voiceModels);
+    nabraModelStatus_->setWordWrap(true);
+    voiceModelLayout->addWidget(nabraModelStatus_);
+    nabraModelProgress_ = new QProgressBar(voiceModels);
+    nabraModelProgress_->setRange(0, 100);
+    nabraModelProgress_->setValue(0);
+    voiceModelLayout->addWidget(nabraModelProgress_);
+    auto *voiceButtons = new QHBoxLayout;
+    downloadNabraButton_ = new QPushButton("تنزيل صوت الفصحى Nabra (حوالي 16 MB)", voiceModels);
+    cancelNabraButton_ = new QPushButton("إلغاء التنزيل", voiceModels);
+    removeNabraButton_ = new QPushButton("حذف النموذج", voiceModels);
+    cancelNabraButton_->setEnabled(false);
+    voiceButtons->addWidget(downloadNabraButton_);
+    voiceButtons->addWidget(cancelNabraButton_);
+    voiceButtons->addWidget(removeNabraButton_);
+    voiceModelLayout->addLayout(voiceButtons);
     auto *voiceInfo = new QLabel(
-        "الصوت المجاني: Windows SAPI محلي عند وجود صوت عربي.\n"
-        "صوتي (My Voice): اختيارية وموقوفة افتراضياً؛ لا تنشأ ملفات شخصية أو "
-        "تُحفظ تسجيلات في Lite.\n"
-        "لا يتم تنزيل نماذج أو أصوات تلقائياً.",
-        this);
+        "Nabra صوت فصحى عربي ثابت يعمل محلياً على المعالج بعد تنزيله مرة واحدة. "
+        "اللهجات المصرية والعراقية ستضاف كمحركات مستقلة بعد اعتماد أوزانها وتراخيصها. "
+        "لا يوجد Windows TTS ولا يتم إرسال النص أو الصوت إلى خادم خارجي. "
+        "ملفات النموذج لا تُحذف عند تحديث البرنامج.",
+        voiceModels);
     voiceInfo->setWordWrap(true);
-    layout->addWidget(voiceInfo);
+    voiceModelLayout->addWidget(voiceInfo);
+    layout->addWidget(voiceModels);
+    updateNabraModelStatus();
+
+    connect(downloadNabraButton_, &QPushButton::clicked,
+            this, &SettingsPage::downloadNabraModel);
+    connect(cancelNabraButton_, &QPushButton::clicked,
+            this, &SettingsPage::cancelNabraDownload);
+    connect(removeNabraButton_, &QPushButton::clicked,
+            this, &SettingsPage::removeNabraModel);
 
     auto *backButton = new QPushButton("رجوع", this);
     layout->addWidget(backButton);
@@ -227,6 +268,163 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
             this, &SettingsPage::checkForUpdates);
     connect(installButton_, &QPushButton::clicked,
             this, &SettingsPage::downloadAndInstallUpdate);
+}
+
+
+void SettingsPage::updateNabraModelStatus() {
+    const QString dir = nabraModelDirectory();
+    const QString modelPath = QDir(dir).filePath(kNabraModelFile);
+    const QString voicePath = QDir(dir).filePath(kNabraVoiceFile);
+    bool installed = false;
+    QFile model(modelPath);
+    QFile voice(voicePath);
+    if (model.open(QIODevice::ReadOnly) && voice.open(QIODevice::ReadOnly)) {
+        installed = sha256Hex(model.readAll()) == kNabraModelSha256 &&
+                    sha256Hex(voice.readAll()) == kNabraVoiceSha256;
+    }
+    if (installed) {
+        nabraModelStatus_->setText("Nabra-7M Distill مثبت وسليم — جاهز للتوليد دون اتصال.");
+    } else if (QFileInfo::exists(modelPath) || QFileInfo::exists(voicePath)) {
+        nabraModelStatus_->setText("ملفات Nabra موجودة لكنها غير مكتملة أو فشل فحص SHA256. أعد التنزيل.");
+    } else {
+        nabraModelStatus_->setText("صوت الفصحى غير مثبت. التنزيل اختياري ويحدث عند ضغط الزر فقط.");
+    }
+    if (!nabraReply_) {
+        downloadNabraButton_->setEnabled(!installed);
+        removeNabraButton_->setEnabled(installed || QFileInfo::exists(modelPath) || QFileInfo::exists(voicePath));
+        cancelNabraButton_->setEnabled(false);
+    }
+}
+
+void SettingsPage::downloadNabraModel() {
+    if (nabraReply_)
+        return;
+    nabraAssetIndex_ = 0;
+    nabraCancelRequested_ = false;
+    nabraDownloadBytes_.clear();
+    nabraModelProgress_->setValue(0);
+    downloadNabraButton_->setEnabled(false);
+    removeNabraButton_->setEnabled(false);
+    cancelNabraButton_->setEnabled(true);
+    downloadNextNabraFile();
+}
+
+void SettingsPage::downloadNextNabraFile() {
+    struct Asset { QString file; QString url; QString digest; qint64 maxBytes; };
+    const Asset assets[] = {
+        {kNabraModelFile,
+         "https://huggingface.co/oddadmix/Nabra-7M-Distill-ONNX/resolve/" + kNabraRevision + "/onnx/model_fp16.onnx",
+         kNabraModelSha256, 24LL * 1024LL * 1024LL},
+        {kNabraVoiceFile,
+         "https://huggingface.co/oddadmix/Nabra-7M-Distill-ONNX/resolve/" + kNabraRevision + "/voices/af_msa.bin",
+         kNabraVoiceSha256, 2LL * 1024LL * 1024LL}
+    };
+    if (nabraAssetIndex_ >= 2) {
+        nabraReply_ = nullptr;
+        nabraDownloadBytes_.clear();
+        nabraModelProgress_->setValue(100);
+        cancelNabraButton_->setEnabled(false);
+        updateNabraModelStatus();
+        return;
+    }
+
+    const Asset asset = assets[nabraAssetIndex_];
+    nabraDownloadBytes_.clear();
+    nabraModelStatus_->setText("تنزيل ملف " + QString::number(nabraAssetIndex_ + 1) +
+                               " من 2: " + asset.file + " — يجري التحقق من SHA256.");
+    QNetworkRequest request{QUrl(asset.url)};
+    request.setRawHeader("User-Agent", "VZ-Shorts-Maker-Nabra-Model-Manager");
+    request.setRawHeader("Accept", "application/octet-stream");
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::NoLessSafeRedirectPolicy);
+    QNetworkReply *reply = network_->get(request);
+    nabraReply_ = reply;
+
+    connect(reply, &QNetworkReply::downloadProgress, this,
+            [this](qint64 received, qint64 total) {
+        if (total > 0)
+            nabraModelProgress_->setValue(static_cast<int>(received * 100 / total));
+    });
+    connect(reply, &QIODevice::readyRead, this, [this, reply, asset] {
+        nabraDownloadBytes_.append(reply->readAll());
+        if (nabraDownloadBytes_.size() > asset.maxBytes)
+            reply->abort();
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, asset] {
+        nabraDownloadBytes_.append(reply->readAll());
+        const auto networkError = reply->error();
+        const QString networkMessage = reply->errorString();
+        reply->deleteLater();
+        if (nabraReply_ == reply)
+            nabraReply_ = nullptr;
+        if (nabraCancelRequested_ || networkError == QNetworkReply::OperationCanceledError) {
+            nabraDownloadBytes_.clear();
+            nabraModelStatus_->setText("تم إلغاء تنزيل نموذج الصوت. لم يتم تثبيت الملف غير المكتمل.");
+            nabraCancelRequested_ = false;
+            updateNabraModelStatus();
+            return;
+        }
+        if (networkError != QNetworkReply::NoError) {
+            nabraDownloadBytes_.clear();
+            nabraModelStatus_->setText("فشل تنزيل نموذج Nabra: " + networkMessage);
+            updateNabraModelStatus();
+            return;
+        }
+        if (nabraDownloadBytes_.isEmpty() || nabraDownloadBytes_.size() > asset.maxBytes) {
+            nabraDownloadBytes_.clear();
+            nabraModelStatus_->setText("حجم ملف Nabra غير مقبول. لم يتم حفظه.");
+            updateNabraModelStatus();
+            return;
+        }
+        if (sha256Hex(nabraDownloadBytes_) != asset.digest) {
+            nabraDownloadBytes_.clear();
+            nabraModelStatus_->setText("فشل التحقق الأمني من نموذج Nabra (SHA256). لم يتم حفظ الملف.");
+            updateNabraModelStatus();
+            return;
+        }
+        const QString dir = nabraModelDirectory();
+        if (!QDir().mkpath(dir)) {
+            nabraDownloadBytes_.clear();
+            nabraModelStatus_->setText("تعذر إنشاء مجلد نموذج الصوت داخل بيانات المستخدم.");
+            updateNabraModelStatus();
+            return;
+        }
+        QSaveFile output(QDir(dir).filePath(asset.file));
+        if (!output.open(QIODevice::WriteOnly) ||
+            output.write(nabraDownloadBytes_) != nabraDownloadBytes_.size() ||
+            !output.commit()) {
+            nabraDownloadBytes_.clear();
+            nabraModelStatus_->setText("تعذر حفظ نموذج Nabra بعد التحقق من سلامته.");
+            updateNabraModelStatus();
+            return;
+        }
+        nabraDownloadBytes_.clear();
+        ++nabraAssetIndex_;
+        nabraModelProgress_->setValue(nabraAssetIndex_ == 1 ? 50 : 100);
+        downloadNextNabraFile();
+    });
+}
+
+void SettingsPage::cancelNabraDownload() {
+    if (!nabraReply_)
+        return;
+    nabraCancelRequested_ = true;
+    nabraReply_->abort();
+}
+
+void SettingsPage::removeNabraModel() {
+    const auto answer = QMessageBox::question(
+        this, "حذف نموذج الصوت",
+        "هل تريد حذف ملفات نموذج Nabra من هذا الجهاز؟ لن يؤثر ذلك على الفيديوهات التي أنشأتها.",
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (answer != QMessageBox::Yes)
+        return;
+    const QString dir = nabraModelDirectory();
+    QFile::remove(QDir(dir).filePath(kNabraModelFile));
+    QFile::remove(QDir(dir).filePath(kNabraVoiceFile));
+    QDir().rmdir(dir);
+    nabraModelProgress_->setValue(0);
+    updateNabraModelStatus();
 }
 
 void SettingsPage::setUpdateBusy(bool busy) {

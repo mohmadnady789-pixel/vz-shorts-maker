@@ -19,16 +19,28 @@ src="\n".join(desktop_sources.values())
 assert "libx264" not in src.lower()
 assert "QNetworkAccessManager" not in "\n".join(value for name, value in desktop_sources.items() if name != "settings.cpp"), "outbound network access is limited to the manual updater settings page"
 assert "QNetworkAccessManager" in desktop_sources["settings.cpp"], "manual updater needs the Qt network manager"
-assert "System.Speech" in src
+assert "System.Speech" not in src, "Windows SAPI must not be the default Arabic voice"
 assert 'voiceButton->setEnabled(useWav)' in desktop_sources["editor_form.cpp"], "WAV picker must only be enabled in WAV mode"
 assert "ملف WAV غير مستخدم في هذا الوضع" in desktop_sources["editor_form.cpp"], "SAPI mode must explain that the selected WAV is ignored"
-assert "VZ_NO_ARABIC_VOICE" in desktop_sources["render_worker.cpp"], "Windows Arabic voice absence must have a dedicated diagnostic"
-assert "Text-to-speech" in desktop_sources["render_worker.cpp"], "Arabic Windows speech installation guidance is missing"
+assert 'voiceMode_->addItem("الصوت العربي العصبي — فصحى (Nabra)", "nabra")' in desktop_sources["editor_form.cpp"], "Nabra must be the default Arabic voice option"
+assert "model_fp16.onnx" in desktop_sources["editor_form.cpp"], "Editor must require the downloaded Nabra model"
+assert "nabra_node.mjs" in desktop_sources["render_worker.cpp"], "Desktop worker must invoke the local Nabra runtime"
+assert "CREATE_NO_WINDOW" in desktop_sources["render_worker.cpp"], "Nabra process must not open a console window"
+assert "downloadNabraModel" in desktop_sources["settings.cpp"], "Settings must expose an on-demand Nabra model manager"
+assert "QCryptographicHash::Sha256" in desktop_sources["settings.cpp"], "Nabra downloads must use SHA256 verification"
+assert "6e3e5475e92ca98371b7d7f4ef977811ed5a82bd" in desktop_sources["settings.cpp"], "Nabra model must use a pinned immutable revision"
 settings_source = desktop_sources["settings.cpp"]
 assert "releases/latest" in settings_source, "manual updater must use the latest stable GitHub release"
 assert "QCryptographicHash::Sha256" in settings_source, "update archive must be SHA256-verified before install"
 assert "VZ-Shorts-Maker-Update.zip" in settings_source, "updater must require the dedicated small patch asset"
 assert "QProcess::startDetached" in settings_source, "updater must apply files after the app exits"
+tts_script = root / "tools/tts/nabra_node.mjs"
+assert tts_script.is_file(), "local Nabra Node adapter is missing"
+tts_source = tts_script.read_text(encoding="utf-8")
+assert "device: 'wasm'" in tts_source and "worker: false" in tts_source, "Nabra must use local CPU/WASM inference"
+assert "Network access is disabled during local Nabra synthesis" in tts_source, "Nabra inference must block remote network requests"
+assert "MODEL_SHA256" in tts_source and "VOICE_SHA256" in tts_source, "Nabra assets must be integrity-checked"
+assert "Nabra offline Arabic TTS: PASS" in tts_source, "Nabra adapter must validate real WAV output"
 core = (root/"core/src/renderer.cpp").read_text(encoding="utf-8")
 assert "cancel_requested" in core, "renderer must support worker cancellation"
 print("Desktop smoke: PASS")

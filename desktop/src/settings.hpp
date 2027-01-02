@@ -2,10 +2,13 @@
 
 #include <QWidget>
 #include <QString>
+#include <QByteArray>
 
 class QLabel;
 class QPushButton;
+class QProgressBar;
 class QNetworkAccessManager;
+class QNetworkReply;
 
 namespace VZ {
 
@@ -22,6 +25,11 @@ private:
     void checkForUpdates();
     void downloadAndInstallUpdate();
     void setUpdateBusy(bool busy);
+    void updateNabraModelStatus();
+    void downloadNabraModel();
+    void downloadNextNabraFile();
+    void cancelNabraDownload();
+    void removeNabraModel();
 
     QNetworkAccessManager *network_ = nullptr;
     QLabel *versionLabel_ = nullptr;
@@ -34,6 +42,16 @@ private:
     QString patchSha256_;
     bool checking_ = false;
     bool downloading_ = false;
+
+    QLabel *nabraModelStatus_ = nullptr;
+    QProgressBar *nabraModelProgress_ = nullptr;
+    QPushButton *downloadNabraButton_ = nullptr;
+    QPushButton *cancelNabraButton_ = nullptr;
+    QPushButton *removeNabraButton_ = nullptr;
+    QNetworkReply *nabraReply_ = nullptr;
+    QByteArray nabraDownloadBytes_;
+    int nabraAssetIndex_ = 0;
+    bool nabraCancelRequested_ = false;
 };
 
 } // namespace VZ

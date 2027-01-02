@@ -13,6 +13,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QDir>
+#include <QStandardPaths>
 
 namespace VZ {
 
@@ -35,7 +36,7 @@ EditorForm::EditorForm(const QString &styles, QWidget *parent)
     desc_->setMinimumHeight(110);
 
     voiceMode_ = new QComboBox(this);
-    voiceMode_->addItem("الصوت العربي المجاني (Windows محلي)", "sapi");
+    voiceMode_->addItem("الصوت العربي العصبي — فصحى (Nabra)", "nabra");
     voiceMode_->addItem("ملف WAV من جهازي", "wav");
     voiceMode_->addItem("صوتي (My Voice — اختياري، غير متاح في Lite)", "my_voice");
 
@@ -99,11 +100,12 @@ EditorForm::EditorForm(const QString &styles, QWidget *parent)
         voice_->setEnabled(useWav);
         voiceButton->setEnabled(useWav);
 
-        if (mode == "sapi") {
+        if (mode == "nabra") {
             voiceHelp->setText(
-                "الصوت المجاني يستخدم صوتاً عربياً مثبتاً داخل Windows دون اتصال. "
-                "ملف WAV غير مستخدم في هذا الوضع. إذا لم يظهر صوت عربي، ثبّت ميزة "
-                "تحويل النص إلى كلام (Text-to-speech) للغة العربية من إعدادات Windows.");
+                "صوت عربي عصبي محلي للفصحى (Nabra-7M Distill). نزّل النموذج مرة واحدة "
+                "من صفحة الإعدادات؛ حجمه نحو 16 ميجابايت. بعد التنزيل يعمل التوليد "
+                "على جهازك دون إرسال النص أو الصوت إلى الإنترنت. يحتاج النص العربي إلى "
+                "تشكيل لتحسين النطق.");
         } else if (useWav) {
             voiceHelp->setText(
                 "سيستخدم البرنامج ملف WAV الذي تختاره كمسار الصوت. اختر ملفاً يحتوي "
@@ -134,6 +136,18 @@ EditorForm::EditorForm(const QString &styles, QWidget *parent)
             return;
         }
 
+        const QString modelDir = QDir(QStandardPaths::writableLocation(
+            QStandardPaths::AppLocalDataLocation)).filePath("tts/models/nabra-7m");
+        if (mode == "nabra" &&
+            (!QFileInfo(modelDir + "/model_fp16.onnx").isFile() ||
+             !QFileInfo(modelDir + "/af_msa.bin").isFile())) {
+            QMessageBox::information(
+                this, "نموذج الصوت غير مثبت",
+                "نزّل نموذج الصوت العربي Nabra من الإعدادات > محركات الصوت العربية، "
+                "ثم أعد إنشاء الفيديو.");
+            return;
+        }
+
         const auto wavPath = voice_->text().trimmed();
         if (mode == "wav") {
             const QFileInfo wavInfo(wavPath);
@@ -153,7 +167,7 @@ EditorForm::EditorForm(const QString &styles, QWidget *parent)
         RenderRequest request{
             title_->text(), desc_->toPlainText(),
             style_->currentData().toString(), styles_,
-            output_->text(), mode, wavPath
+            output_->text(), mode, wavPath, modelDir
         };
         worker_ = new RenderWorker(request, this);
         connect(worker_, &RenderWorker::progress, state_, &QLabel::setText);

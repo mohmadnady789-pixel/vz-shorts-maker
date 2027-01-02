@@ -9,6 +9,13 @@
 #include <QProcess>
 #include <QTemporaryFile>
 #include <QUuid>
+#include <algorithm>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include <exception>
 #include <utility>
 
@@ -49,74 +56,55 @@ void RenderWorker::run() {
 
         QString voice = r_.voiceWavPath;
         QString temp;
-        if (r_.voiceMode == "sapi") {
+        if (r_.voiceMode == "nabra") {
 #ifdef Q_OS_WIN
-            emit progress("توليد الصوت العربي محلياً...");
-            temp = QDir::tempPath() + "/vz-sapi-" +
+            emit progress("تحميل محرك الصوت المحلي وتشغيل Nabra...");
+            const QString appDir = QCoreApplication::applicationDirPath();
+            const QString nodeExe = QDir(appDir).filePath("tts-runtime/node.exe");
+            const QString ttsScript = QDir(appDir).filePath("resources/nabra_node.mjs");
+            if (!QFileInfo(nodeExe).isFile() || !QFileInfo(ttsScript).isFile()) {
+                emit failed("ملفات محرك Nabra غير موجودة في تثبيت البرنامج. أعد تثبيت أحدث نسخة من VZ Shorts Maker.");
+                return;
+            }
+            QTemporaryFile scenePlan(QDir::tempPath() + "/vz-nabra-plan-XXXXXX.json");
+            if (!scenePlan.open()) {
+                emit failed("تعذر إنشاء ملف مؤقت لخطة المشاهد قبل توليد الصوت.");
+                return;
+            }
+            const QByteArray planJson = QByteArray::fromStdString(vz::serializeScenePlan(plan, 2));
+            if (scenePlan.write(planJson) != planJson.size() || !scenePlan.flush()) {
+                emit failed("تعذر حفظ خطة المشاهد لمحرك Nabra.");
+                return;
+            }
+            const QString planPath = scenePlan.fileName();
+            scenePlan.close();
+
+            temp = QDir::tempPath() + "/vz-nabra-" +
                    QUuid::createUuid().toString(QUuid::WithoutBraces) + ".wav";
-
-            QTemporaryFile script(QDir::tempPath() + "/vz-sapi-XXXXXX.ps1");
-            if (!script.open()) {
-                emit failed("تعذر إنشاء ملف TTS مؤقت.");
-                return;
-            }
-
-            script.write(R"PS(param([string]$Text,[string]$Output)
-$ErrorActionPreference = 'Stop'
-$s = $null
-try {
-    Add-Type -AssemblyName System.Speech
-    $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-    $enabledVoices = @($s.GetInstalledVoices() | Where-Object { $_.Enabled })
-    $v = $enabledVoices |
-        Where-Object { $_.VoiceInfo.Culture.Name -like 'ar*' } |
-        Select-Object -First 1
-
-    if ($null -eq $v) {
-        $installed = ($enabledVoices | ForEach-Object {
-            "$($_.VoiceInfo.Name) [$($_.VoiceInfo.Culture.Name)]"
-        }) -join '; '
-        [Console]::Error.WriteLine("VZ_NO_ARABIC_VOICE|" + $installed)
-        exit 3
-    }
-
-    $s.SelectVoice($v.VoiceInfo.Name)
-    $s.SetOutputToWaveFile($Output)
-    $s.Speak($Text)
-    $s.SetOutputToNull()
-    if (-not (Test-Path -LiteralPath $Output)) {
-        throw 'Speech engine completed without creating the WAV file.'
-    }
-} catch {
-    [Console]::Error.WriteLine("VZ_TTS_ERROR|" + $_.Exception.Message)
-    exit 4
-} finally {
-    if ($null -ne $s) {
-        $s.Dispose()
-    }
-}
-)PS");
-            script.flush();
-            const QString scriptPath = script.fileName();
-            script.close();
-
+            const int durationSeconds = std::clamp(20, style.duration_min_sec, style.duration_max_sec);
             QProcess tts;
+            tts.setWorkingDirectory(appDir);
             tts.setProcessChannelMode(QProcess::MergedChannels);
-            tts.start("powershell.exe", {
-                "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                "-File", scriptPath,
-                "-Text", r_.title + ". " + r_.description,
-                "-Output", temp
+#ifdef Q_OS_WIN
+            tts.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *arguments) {
+                arguments->flags |= CREATE_NO_WINDOW;
             });
-
-            if (!tts.waitForStarted(5000)) {
+#endif
+            const QStringList ttsArguments = {
+                ttsScript,
+                "--runtime-dir", QDir(appDir).filePath("tts-runtime"),
+                "--scene-plan", planPath,
+                "--model-dir", r_.ttsModelDir,
+                "--output", temp,
+                "--duration", QString::number(durationSeconds),
+                "--gap-ms", QString::number(style.gap_between_scenes_ms)
+            };
+            tts.start(nodeExe, ttsArguments);
+            if (!tts.waitForStarted(10000)) {
                 QFile::remove(temp);
-                emit failed(
-                    "تعذر تشغيل محرك الصوت المحلي في Windows. تأكد من توفر "
-                    "Windows PowerShell ومكوّن System.Speech.");
+                emit failed("تعذر تشغيل محرك Nabra المحلي. تأكد من اكتمال تثبيت ملفات TTS مع البرنامج.");
                 return;
             }
-
             while (!tts.waitForFinished(100)) {
                 if (stop_) {
                     tts.kill();
@@ -125,40 +113,31 @@ try {
                     emit failed("تم الإلغاء.");
                     return;
                 }
+                const QString progressText = QString::fromUtf8(tts.readAllStandardOutput()).trimmed();
+                if (!progressText.isEmpty())
+                    emit progress("الصوت العربي: " + progressText);
             }
-
-            const QString diagnostic = QString::fromLocal8Bit(tts.readAll()).trimmed();
+            const QString diagnostic = QString::fromUtf8(tts.readAll()).trimmed();
             const QFileInfo generatedWav(temp);
-            if (tts.exitStatus() != QProcess::NormalExit ||
-                tts.exitCode() != 0 || !generatedWav.isFile() ||
-                generatedWav.size() <= 44) {
+            if (tts.exitStatus() != QProcess::NormalExit || tts.exitCode() != 0 ||
+                !generatedWav.isFile() || generatedWav.size() <= 44) {
                 QFile::remove(temp);
-
-                if (diagnostic.contains("VZ_NO_ARABIC_VOICE")) {
-                    emit failed(
-                        "Windows لا يحتوي على صوت تحويل نص إلى كلام باللغة العربية.\n"
-                        "ثبّت حزمة Speech / Text-to-speech للغة العربية من: "
-                        "الإعدادات > الوقت واللغة > اللغة والمنطقة > العربية > "
-                        "خيارات اللغة، ثم أعد فتح VZ Shorts Maker.\n"
-                        "يمكنك مؤقتاً اختيار «ملف WAV من جهازي» لاستخدام تسجيل صوتي جاهز."
-                    );
-                } else {
-                    QString message =
-                        "فشل محرك تحويل النص إلى كلام في Windows أثناء إنشاء ملف الصوت.";
-                    if (!diagnostic.isEmpty())
-                        message += "\nتفاصيل Windows: " + diagnostic;
-                    else if (tts.exitStatus() != QProcess::NormalExit)
-                        message += "\nانتهت عملية Windows بشكل غير طبيعي.";
-                    emit failed(message);
-                }
+                QString message = "فشل محرك Nabra في توليد الصوت العربي.";
+                if (!diagnostic.isEmpty())
+                    message += "\nتفاصيل المحرك: " + diagnostic;
+                else
+                    message += "\nتحقق من سلامة ملفات النموذج ومن مساحة الذاكرة المتاحة.";
+                emit failed(message);
                 return;
             }
-
             voice = temp;
 #else
-            emit failed("محرك Windows SAPI متاح على Windows فقط.");
+            emit failed("محرك Nabra المضمن متاح في نسخة Windows Desktop حالياً.");
             return;
 #endif
+        } else if (r_.voiceMode == "sapi") {
+            emit failed("تم إيقاف Windows TTS. اختر Nabra أو ملف WAV محلياً.");
+            return;
         }
 
         if (stop_) {

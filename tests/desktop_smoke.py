@@ -8,7 +8,8 @@ assert len(list((root/"styles").glob("*.json")))==10
 desktop_sources = {x.name:x.read_text(encoding="utf-8") for x in (root/"desktop/src").glob("*") if x.is_file()}
 src="\n".join(desktop_sources.values())
 assert "libx264" not in src.lower()
-assert "QNetworkAccessManager" not in src
+assert "QNetworkAccessManager" not in "\n".join(value for name, value in desktop_sources.items() if name != "settings.cpp"), "outbound network access is limited to the manual updater settings page"
+assert "QNetworkAccessManager" in desktop_sources["settings.cpp"], "manual updater needs the Qt network manager"
 assert "System.Speech" in src
 assert 'voiceButton->setEnabled(useWav)' in desktop_sources["editor_form.cpp"], "WAV picker must only be enabled in WAV mode"
 assert "ملف WAV غير مستخدم في هذا الوضع" in desktop_sources["editor_form.cpp"], "SAPI mode must explain that the selected WAV is ignored"

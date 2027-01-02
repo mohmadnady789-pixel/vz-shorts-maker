@@ -30,7 +30,7 @@ def main() -> int:
         assert data["audio"]["mode"] == "voice_with_sfx"
         assert data["audio"]["sfx_allowed"] == ["whoosh", "click"]
         assert data["audio"]["sfx_tonal"] is False
-        assert data["audio"]["tts_engine"] == "silma"
+        assert data["audio"]["tts_engine"] == "nabra"
         assert data["audio"]["tts_voice"] == "ar_msa_default"
         assert data["audio"]["loudness"] == {"target_lufs": -14, "true_peak_db": -1}
         policy = data["assets_policy"]

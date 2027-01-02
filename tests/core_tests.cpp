@@ -46,7 +46,7 @@ int main() {
         check(vz::loadStylePackFile("styles/"+id+".json",&style,&error),"style validator accepts "+id);
         if (style.id==id) {
             check(style.layout.caption_box.enabled,"caption_box enabled for "+id);
-            check(style.audio_mode=="voice_with_sfx" && style.tts_engine=="silma" && !style.sfx_tonal &&
+            check(style.audio_mode=="voice_with_sfx" && style.tts_engine=="nabra" && !style.sfx_tonal &&
                   style.sfx_allowed==std::vector<std::string>{"whoosh","click"},"no-music audio contract for "+id);
             check(style.allow_procedural_only && !style.allow_external_assets && !style.allow_music && !style.allow_characters_with_features,
                   "procedural/no-face asset policy for "+id);

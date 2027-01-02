@@ -186,6 +186,169 @@ jobs:
           }
           Write-Host "Verified Qt6 config: $qtConfig"
           Write-Host "CMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH"
+      - name: Set desktop application version
+        shell: pwsh
+        run: |
+          $version = "0.1.0"
+          if ($env:GITHUB_REF -like "refs/tags/v*") {
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          if ($version -notmatch '^\\d+\\.\\d+\\.\\d+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DQt6_DIR=$env:Qt6_DIR" -DCMAKE_BUILD_TYPE=Release -DVZ_BUILD_QT_DESKTOP=ON -DVZ_BUILD_CLI=ON -DVZ_BUILD_TESTS=ON "-DVZ_APP_VERSION=$env:VZ_APP_VERSION"
+      - name: Build Release
+        run: cmake --build build --config Release --parallel 2
+      - name: CTest
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Deploy Qt and stage app
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "build\desktop\Release\vz-shorts.exe"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\deploy" | Out-Null
+          windeployqt --release --compiler-runtime --dir "$env:RUNNER_TEMP\deploy" "$exe"
+          Copy-Item $exe "$env:RUNNER_TEMP\deploy\"
+          Copy-Item styles "$env:RUNNER_TEMP\deploy\styles" -Recurse
+          Copy-Item ffmpeg "$env:RUNNER_TEMP\deploy\ffmpeg" -Recurse
+          Copy-Item LICENSE "$env:RUNNER_TEMP\deploy\"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\deploy\resources","$env:RUNNER_TEMP\deploy\licenses" | Out-Null
+          Copy-Item desktop\resources\* "$env:RUNNER_TEMP\deploy\resources\" -Force
+          Copy-Item LICENSES\*.md "$env:RUNNER_TEMP\deploy\licenses\"
+          Copy-Item LICENSES\THIRD_PARTY_NOTICES.txt "$env:RUNNER_TEMP\deploy\licenses\"
+      - name: Verify staged app and OpenH264 encoder
+        shell: pwsh
+        run: |
+          $deploy = "$env:RUNNER_TEMP\deploy"
+          $app = Resolve-Path "$deploy\vz-shorts.exe"
+          $ffmpeg = Resolve-Path "$deploy\ffmpeg\bin\ffmpeg.exe"
+          if (-not (Test-Path "$deploy\ffmpeg\bin\ffprobe.exe")) { throw "Staged ffprobe.exe is missing" }
+
+          # Prove the staged FFmpeg does not depend on MSYS2 being present in PATH.
+          $env:PATH = (($env:PATH -split ';' | Where-Object { $_ -notmatch '(?i)\\msys64\\(ucrt64|usr)\\bin' }) -join ';')
+          & $ffmpeg -hide_banner -version
+          if ($LASTEXITCODE -ne 0) { throw "Staged FFmpeg could not start independently: exit $LASTEXITCODE" }
+
+          & $app --verify-install
+          if ($LASTEXITCODE -ne 0) { throw "Desktop install verification failed: exit $LASTEXITCODE" }
+          $cli = Resolve-Path "build\Release\vz-shorts-cli.exe"
+          & $cli --verify-encoder --ffmpeg "$ffmpeg"
+          if ($LASTEXITCODE -ne 0) { throw "OpenH264 encoder smoke test failed: exit $LASTEXITCODE" }
+      - name: CPack ZIP and NSIS
+        run: |
+          cpack --config build\CPackConfig.cmake -G ZIP -C Release
+          cpack --config build\CPackConfig.cmake -G NSIS -C Release
+      - name: Build branded Setup EXE
+        shell: pwsh
+        run: |
+          if (Test-Path "installer\windows\stage") {
+            Remove-Item "installer\windows\stage" -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force "installer\windows\stage" | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\deploy\*" installer\windows\stage\ -Recurse -Force
+
+          $stageRoot = (Resolve-Path "installer\windows\stage").Path
+          $licenseFile = (Resolve-Path (Join-Path $stageRoot "LICENSE")).Path
+          $thirdPartyLicenseFile = (Resolve-Path (Join-Path $stageRoot "licenses\THIRD_PARTY_NOTICES.txt")).Path
+          $setupOutput = Join-Path $env:RUNNER_TEMP "VZ-Shorts-Maker-Setup.exe"
+          if (Test-Path $setupOutput) { Remove-Item $setupOutput -Force }
+
+          Write-Host "NSIS stage: $stageRoot"
+          Write-Host "Primary license: $licenseFile"
+          Write-Host "Third-party notices: $thirdPartyLicenseFile"
+          Write-Host "Setup output: $setupOutput"
+
+          $makensis = $env:NSIS_MAKENSIS
+          if (-not $makensis -or -not (Test-Path $makensis)) {
+            $command = Get-Command makensis.exe -ErrorAction Stop
+            $makensis = $command.Source
+          }
+          Write-Host "Building installer with: $makensis"
+          $nsisArgs = @(
+            "/V2",
+            "/DLICENSE_FILE=$licenseFile",
+            "/DTHIRD_PARTY_LICENSE_FILE=$thirdPartyLicenseFile",
+            "/DSTAGE_DIR=$stageRoot",
+            "/DSETUP_OUTPUT=$setupOutput",
+            "installer\windows\installer.nsi"
+          )
+          & $makensis @nsisArgs
+          $nsisExit = $LASTEXITCODE
+          if ($nsisExit -ne 0) {
+            throw "NSIS installer compilation failed: exit $nsisExit"
+          }
+          if (-not (Test-Path $setupOutput -PathType Leaf)) {
+            Write-Host "NSIS completed without a nonzero exit but did not create the requested output."
+            Write-Host "Installer directory contents:"
+            Get-ChildItem "installer\windows" -Force | Select-Object FullName,Length
+            Write-Host "Workspace root contents:"
+            Get-ChildItem "." -Filter "*Setup*.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length
+            throw "NSIS did not create the requested Setup EXE: $setupOutput"
+          }
+          $setupInfo = Get-Item $setupOutput
+          if ($setupInfo.Length -lt 100000) { throw "Setup EXE is unexpectedly small: $($setupInfo.Length) bytes" }
+          Write-Host "Created branded installer: $($setupInfo.FullName) ($($setupInfo.Length) bytes)"
+      - name: Portable ZIP
+        run: 7z a -tzip "$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip" "$env:RUNNER_TEMP\deploy\*"
+      - name: Incremental update ZIP
+        shell: pwsh
+        run: |
+          $deploy = (Resolve-Path "$env:RUNNER_TEMP\\deploy").Path
+          $patch = Join-Path $env:RUNNER_TEMP "VZ-Shorts-Maker-Update.zip"
+          if (Test-Path $patch) { Remove-Item $patch -Force }
+          Push-Location $deploy
+          try {
+            & 7z a -tzip $patch "vz-shorts.exe" "styles\\*" "resources\\*" "licenses\\*" "LICENSE"
+            if ($LASTEXITCODE -ne 0) { throw "Incremental update ZIP failed: exit $LASTEXITCODE" }
+          } finally {
+            Pop-Location
+          }
+          if (-not (Test-Path $patch -PathType Leaf)) { throw "Incremental update ZIP was not created." }
+          $patchInfo = Get-Item $patch
+          if ($patchInfo.Length -lt 100000) { throw "Incremental update ZIP is unexpectedly small." }
+          Write-Host "Created incremental patch: $($patchInfo.FullName) ($($patchInfo.Length) bytes)"
+      - name: SHA256SUMS
+        shell: pwsh
+        run: |
+          $files = @("$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip","$env:RUNNER_TEMP\VZ-Shorts-Maker-Setup.exe")
+          $lines = foreach ($f in $files) { $h = Get-FileHash $f -Algorithm SHA256; "$($h.Hash.ToLower())  $(Split-Path $f -Leaf)" }
+          $lines | Set-Content "$env:RUNNER_TEMP\SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VZ-Shorts-Maker-Windows-Desktop
+          path: |
+            ${{ runner.temp }}/VZ-Shorts-Maker-Portable.zip
+            ${{ runner.temp }}/VZ-Shorts-Maker-Setup.exe
+            ${{ runner.temp }}/VZ-Shorts-Maker-Update.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Draft GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            ${{ runner.temp }}/VZ-Shorts-Maker-Portable.zip
+            ${{ runner.temp }}/VZ-Shorts-Maker-Setup.exe
+            ${{ runner.temp }}/VZ-Shorts-Maker-Update.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+
+  source-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create M2 source ZIP
+        run: git archive --format=zip --prefix=VZ-Shorts-Maker-M2-Source/ HEAD -o "$RUNNER_TEMP/VZ-Shorts-Maker-M2-Source.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VZ-Shorts-Maker-M2-Source
+          path: ${{ runner.temp }}/VZ-Shorts-Maker-M2-Source.zip
+          if-no-files-found: error
+) {
+            throw "Desktop version must be a stable x.y.z value, got: $version"
+          }
+          "VZ_APP_VERSION=$version" | Out-File -Append $env:GITHUB_ENV -Encoding utf8
+          Write-Host "Desktop app version: $version"
       - name: Configure Release
         shell: pwsh
         run: |

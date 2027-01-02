@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — desktop update support and M2 usability fixes
+
+- Added a user-triggered GitHub Releases update check in Settings; no background polling or telemetry is used.
+- Added SHA256-verified incremental update archives containing the app executable, styles, UI resources, and license notices while excluding FFmpeg and Qt runtimes.
+- Added a post-exit update helper with an allowlisted payload, per-user/per-machine permission handling, and best-effort rollback.
+- Clarified Windows Arabic SAPI availability and WAV-mode selection; the WAV picker is enabled only when WAV mode is selected.
+
 ## Unreleased — consolidated 10 procedural styles
 
 - Added the final ten StylePacks, mandatory caption boxes, persistent news top bar, and schema-v3.1 ScenePlan optional fields.

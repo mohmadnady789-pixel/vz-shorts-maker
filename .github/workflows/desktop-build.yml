@@ -61,7 +61,8 @@ jobs:
 
           Push-Location $nabraSource
           try {
-            npm install --no-audit --no-fund            if ($LASTEXITCODE -ne 0) { throw "Nabra source dependency installation failed: exit $LASTEXITCODE" }
+            npm install --no-audit --no-fund
+            if ($LASTEXITCODE -ne 0) { throw "Nabra source dependency installation failed: exit $LASTEXITCODE" }
             npm run build
             if ($LASTEXITCODE -ne 0) { throw "Nabra TypeScript bundle build failed: exit $LASTEXITCODE" }
             $nabraPackage = Join-Path $runtimeRoot "nabra-tts-package"

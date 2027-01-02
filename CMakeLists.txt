@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(VZShortsMaker VERSION 0.1.0 LANGUAGES CXX)
+project(VZShortsMaker VERSION 0.1.1 LANGUAGES CXX)
 
 option(VZ_BUILD_TESTS "Build VZ Shorts Maker unit tests" ON)
 option(VZ_BUILD_CLI "Build the command-line prototype" ON)

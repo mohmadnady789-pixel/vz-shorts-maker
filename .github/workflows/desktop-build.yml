@@ -193,7 +193,13 @@ jobs:
           if ($env:GITHUB_REF -like "refs/tags/v*") {
             $version = $env:GITHUB_REF_NAME.Substring(1)
           }
-          if ($version -notmatch '^\\d+\\.\\d+\\.\\d+        shell: pwsh
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw "Desktop version must be a stable x.y.z value, got: $version"
+          }
+          "VZ_APP_VERSION=$version" | Out-File -Append $env:GITHUB_ENV -Encoding utf8
+          Write-Host "Desktop app version: $version"
+      - name: Configure Release
+        shell: pwsh
         run: |
           cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DQt6_DIR=$env:Qt6_DIR" -DCMAKE_BUILD_TYPE=Release -DVZ_BUILD_QT_DESKTOP=ON -DVZ_BUILD_CLI=ON -DVZ_BUILD_TESTS=ON "-DVZ_APP_VERSION=$env:VZ_APP_VERSION"
       - name: Build Release
@@ -291,12 +297,12 @@ jobs:
       - name: Incremental update ZIP
         shell: pwsh
         run: |
-          $deploy = (Resolve-Path "$env:RUNNER_TEMP\\deploy").Path
+          $deploy = (Resolve-Path "$env:RUNNER_TEMP\deploy").Path
           $patch = Join-Path $env:RUNNER_TEMP "VZ-Shorts-Maker-Update.zip"
           if (Test-Path $patch) { Remove-Item $patch -Force }
           Push-Location $deploy
           try {
-            & 7z a -tzip $patch "vz-shorts.exe" "styles\\*" "resources\\*" "licenses\\*" "LICENSE"
+            & 7z a -tzip $patch "vz-shorts.exe" "styles\*" "resources\*" "licenses\*" "LICENSE"
             if ($LASTEXITCODE -ne 0) { throw "Incremental update ZIP failed: exit $LASTEXITCODE" }
           } finally {
             Pop-Location
@@ -308,7 +314,7 @@ jobs:
       - name: SHA256SUMS
         shell: pwsh
         run: |
-          $files = @("$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip","$env:RUNNER_TEMP\VZ-Shorts-Maker-Setup.exe")
+          $files = @("$env:RUNNER_TEMP\VZ-Shorts-Maker-Portable.zip","$env:RUNNER_TEMP\VZ-Shorts-Maker-Setup.exe","$env:RUNNER_TEMP\VZ-Shorts-Maker-Update.zip")
           $lines = foreach ($f in $files) { $h = Get-FileHash $f -Algorithm SHA256; "$($h.Hash.ToLower())  $(Split-Path $f -Leaf)" }
           $lines | Set-Content "$env:RUNNER_TEMP\SHA256SUMS.txt"
       - uses: actions/upload-artifact@v4

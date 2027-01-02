@@ -13,6 +13,8 @@ env:
 jobs:
   windows-desktop:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -311,6 +313,11 @@ jobs:
           $patchInfo = Get-Item $patch
           if ($patchInfo.Length -lt 100000) { throw "Incremental update ZIP is unexpectedly small." }
           Write-Host "Created incremental patch: $($patchInfo.FullName) ($($patchInfo.Length) bytes)"
+      - name: Verify incremental update ZIP contents
+        shell: pwsh
+        run: |
+          python tests/update_package_smoke.py "$env:RUNNER_TEMP\\VZ-Shorts-Maker-Update.zip"
+          if ($LASTEXITCODE -ne 0) { throw "Incremental update package validation failed." }
       - name: SHA256SUMS
         shell: pwsh
         run: |

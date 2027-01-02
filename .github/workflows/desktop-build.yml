@@ -383,8 +383,7 @@ jobs:
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\deploy" | Out-Null
           windeployqt --release --compiler-runtime --dir "$env:RUNNER_TEMP\deploy" "$exe"
           Copy-Item $exe "$env:RUNNER_TEMP\deploy\"
-          Copy-Item styles "$env:RUNNER_TEMP\deploy\styles" -Recurse
-          Copy-Item ffmpeg "$env:RUNNER_TEMP\deploy\ffmpeg" -Recurse
+          # windeployqt already creates deploy\\styles for Qt platform plugins. Copy StylePack JSON files into that same directory (do not nest styles\\styles).\n          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\\deploy\\styles" | Out-Null\n          Get-ChildItem "styles" -File -Filter "*.json" | Copy-Item -Destination "$env:RUNNER_TEMP\\deploy\\styles\\" -Force\n          Copy-Item ffmpeg "$env:RUNNER_TEMP\deploy\ffmpeg" -Recurse
           Copy-Item LICENSE "$env:RUNNER_TEMP\deploy\"
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\deploy\resources","$env:RUNNER_TEMP\deploy\licenses" | Out-Null
           Copy-Item desktop\resources\* "$env:RUNNER_TEMP\deploy\resources\" -Force
